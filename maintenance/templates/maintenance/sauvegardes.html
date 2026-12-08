@@ -1,0 +1,8 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Sauvegardes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Sauvegardes</h2><div class="sub">Base de données et fichiers joints, archivés en .zip</div></div>
+  <form method="post">{% csrf_token %}<button class="btn">{% icon "database" %} Créer une sauvegarde maintenant</button></form></div>
+<div class="card tight"><table><thead><tr><th>Fichier</th><th>Date</th><th class="right">Taille</th><th></th></tr></thead><tbody>{% for f in fichiers %}<tr><td><b>{{ f.nom }}</b></td><td>{{ f.date|date:"d/m/Y H:i" }}</td><td class="right">{{ f.taille|filesizeformat }}</td><td class="right"><a class="btn sm sec" href="{% url 'sauvegarde_telecharger' f.nom %}">{% icon "download" %} Télécharger</a></td></tr>{% empty %}<tr><td colspan="4"><div class="empty">{% icon "database" %}Aucune sauvegarde.</div></td></tr>{% endfor %}</tbody></table></div>
+<p class="help mt">Conseil : programmez <code>python manage.py sauvegarde</code> chaque nuit (cron / tâche planifiée) et copiez les archives hors du serveur.</p>
+{% endblock %}

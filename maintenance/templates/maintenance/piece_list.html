@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Pièces & stock{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Pièces &amp; stock</h2><div class="sub">{{ page.paginator.count }} référence{{ page.paginator.count|pluralize }}{% if can.rapport_voir %} · valeur du stock <b>{{ valeur|usd }}</b>{% endif %}</div></div>
+  <div class="actions">{% if can.stock_mouvement %}<a class="btn sec" href="{% url 'mouvement_new' %}">{% icon "repeat" %} Mouvement</a>{% endif %}{% if can.piece_gerer %}<a class="btn" href="{% url 'piece_new' %}">{% icon "plus" %} Nouvelle pièce</a>{% endif %}</div></div>
+{% if nb_bas %}<div class="note warn">{% icon "alert-triangle" %}<div><b>{{ nb_bas }} pièce{{ nb_bas|pluralize }}</b> au niveau d'alerte ou en rupture. <a href="?bas=1">Afficher</a></div></div>{% endif %}
+<form class="filters" method="get"><input class="form-input q" name="q" value="{{ g.q }}" placeholder="Référence ou désignation…">
+  <select class="form-input" name="categorie"><option value="">Toutes catégories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if g.categorie == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select>
+  <label class="form-check"><input type="checkbox" name="bas" value="1" {% if g.bas %}checked{% endif %}> Stock bas uniquement</label>
+  <button class="btn sm">{% icon "filter" %} Filtrer</button><a class="btn sm sec" href="{% url 'piece_list' %}">Réinitialiser</a></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>Pièce</th><th>Catégorie</th><th>Emplacement</th><th style="min-width:160px">Niveau de stock</th><th class="right">Prix unitaire</th><th></th></tr></thead><tbody>
+{% for p in page %}<tr class="{% if p.quantite <= 0 %}tr-late{% elif p.stock_bas %}tr-warn{% endif %}"><td><a href="{{ p.get_absolute_url }}"><b>{{ p.nom }}</b></a><span class="sub">{{ p.reference }}</span></td><td>{{ p.categorie|default:"—" }}</td><td>{{ p.emplacement|default:"—" }}</td>
+  <td><b>{{ p.quantite }}</b> <span class="muted">{{ p.unite }} · min. {{ p.seuil_alerte }}</span>{% if p.stock_max %}<div class="progress {% if p.quantite <= 0 %}bad{% elif p.stock_bas %}warn{% else %}ok{% endif %}" style="margin-top:4px"><i style="width:{% widthratio p.quantite p.stock_max 100 %}%"></i></div>{% endif %}</td>
+  <td class="right nowrap">{{ p.prix_unitaire|montant:p.devise }}</td>
+  <td class="right">{% if p.quantite <= 0 %}<span class="badge b-retard">Rupture</span>{% elif p.stock_bas %}<span class="badge b-bientot">Stock bas</span>{% elif p.sur_stock %}<span class="badge b-en_attente">Surstock</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">{% icon "package" %}Aucune pièce.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

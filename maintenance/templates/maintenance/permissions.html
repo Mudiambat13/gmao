@@ -1,0 +1,9 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Rôles & permissions{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Rôles &amp; permissions</h2><div class="sub">Cochez ce que chaque rôle peut faire. Les droits du super administrateur sont fixes.</div></div>
+  <form method="post" action="{% url 'permissions_reset' %}" data-confirm="Rétablir la matrice par défaut ? Vos réglages seront perdus." data-confirm-btn="Réinitialiser" data-danger>{% csrf_token %}<button class="btn sec">{% icon "refresh-cw" %} Valeurs par défaut</button></form></div>
+<form method="post">{% csrf_token %}<div class="card tight"><div class="tw"><table class="matrix"><thead><tr><th>Permission</th>{% for code, lib in roles %}<th class="vert">{{ lib }}</th>{% endfor %}</tr></thead><tbody>
+{% for theme, perms in themes.items %}<tr class="theme"><td colspan="{{ roles|length|add:1 }}">{{ theme }}</td></tr>{% for p in perms %}<tr><td>{{ p.libelle }}</td>{% for c in p.cases %}<td><input type="checkbox" name="{{ c.role }}" value="{{ p.code }}" {% if c.coche %}checked{% endif %} {% if c.fige %}disabled{% endif %}></td>{% endfor %}</tr>{% endfor %}{% endfor %}</tbody></table></div></div>
+<div class="sticky-bottom"><button class="btn">{% icon "check" %} Enregistrer la matrice</button></div></form>
+{% endblock %}

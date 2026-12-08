@@ -1,0 +1,77 @@
+{% load static gmao %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141922">
+<title>{% block title %}{% endblock %} · {{ entreprise|default:"MaintPro" }}</title>
+<link rel="stylesheet" href="{% static 'maintenance/style.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="brand"><span class="logo">{% icon "tool" 20 %}</span><div>{{ entreprise|default:"MaintPro" }}<small>Gestion de maintenance</small></div></div>
+    <nav class="nav" aria-label="Navigation principale">
+      <h6>Pilotage</h6>
+      <a href="{% url 'dashboard' %}" class="{% on 'dashboard' %}">{% icon "home" %} Tableau de bord</a>
+      {% if can.rapport_voir %}
+      <a href="{% url 'kpi' %}" class="{% on 'kpi' %}">{% icon "activity" %} Indicateurs (KPI)</a>
+      <a href="{% url 'rapports' %}" class="{% on 'rapports' 'rapport_voir' %}">{% icon "file-text" %} Rapports &amp; exports</a>
+      <a href="{% url 'budget_list' %}" class="{% on 'budget_' 'taux_' %}">{% icon "dollar-sign" %} Budgets &amp; coûts</a>
+      {% endif %}
+      <h6>Maintenance</h6>
+      <a href="{% url 'demande_list' %}" class="{% on 'demande_' %}">{% icon "inbox" %} Demandes d'intervention</a>
+      <a href="{% url 'ot_list' %}" class="{% on 'ot_' 'ligne_' 'tache_' %}">{% icon "clipboard" %} Ordres de travail</a>
+      <a href="{% url 'plan_list' %}" class="{% on 'plan_' 'plans_' %}">{% icon "repeat" %} Maintenance préventive</a>
+      <a href="{% url 'calendrier' %}" class="{% on 'calendrier' %}">{% icon "calendar" %} Calendrier</a>
+      <h6>Parc</h6>
+      <a href="{% url 'actif_list' %}" class="{% on 'actif_' 'qr_scan' %}">{% icon "truck" %} Équipements</a>
+      <a href="{% url 'etiquettes' %}" class="{% on 'etiquettes' %}">{% icon "grid" %} Étiquettes QR</a>
+      <h6>Magasin &amp; achats</h6>
+      <a href="{% url 'piece_list' %}" class="{% on 'piece_' %}">{% icon "package" %} Pièces &amp; stock</a>
+      <a href="{% url 'mouvement_list' %}" class="{% on 'mouvement_' %}">{% icon "layers" %} Mouvements</a>
+      {% if can.stock_mouvement %}<a href="{% url 'inventaire' %}" class="{% on 'inventaire' %}">{% icon "check-circle" %} Inventaire</a>{% endif %}
+      <a href="{% url 'fournisseur_list' %}" class="{% on 'fournisseur_' 'article_' %}">{% icon "users" %} Fournisseurs</a>
+      <a href="{% url 'da_list' %}" class="{% on 'da_' %}">{% icon "send" %} Demandes d'achat</a>
+      <a href="{% url 'bc_list' %}" class="{% on 'bc_' %}">{% icon "shopping-cart" %} Bons de commande</a>
+      <a href="{% url 'facture_list' %}" class="{% on 'facture_' %}">{% icon "credit-card" %} Factures</a>
+      <h6>Équipes</h6>
+      <a href="{% url 'technicien_list' %}" class="{% on 'technicien_' 'evaluation_' %}">{% icon "user-check" %} Techniciens</a>
+      <a href="{% url 'equipe_list' %}" class="{% on 'equipe_' %}">{% icon "users" %} Équipes</a>
+      <h6>Administration</h6>
+      <a href="{% url 'referentiels' %}" class="{% on 'referentiel' 'referentiels' %}">{% icon "list" %} Catégories &amp; sites</a>
+      {% if can.utilisateur_gerer %}<a href="{% url 'utilisateurs' %}" class="{% on 'utilisateur' 'utilisateurs' 'utilisateur_' %}">{% icon "user-plus" %} Utilisateurs</a>{% endif %}
+      {% if can.permission_gerer %}<a href="{% url 'permissions' %}" class="{% on 'permissions' 'permissions_' %}">{% icon "shield" %} Rôles &amp; permissions</a>{% endif %}
+      {% if can.audit_voir %}<a href="{% url 'audit' %}" class="{% on 'audit' %}">{% icon "eye" %} Journal d'audit</a>{% endif %}
+      {% if can.sauvegarde %}<a href="{% url 'sauvegardes' %}" class="{% on 'sauvegardes' 'sauvegarde_' %}">{% icon "database" %} Sauvegardes</a>{% endif %}
+      {% if can.parametre_gerer %}<a href="{% url 'parametres' %}" class="{% on 'parametres' %}">{% icon "sliders" %} Paramètres</a>{% endif %}
+    </nav>
+    <div class="side-foot">
+      <div class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+      <div class="who"><b>{{ user|nom_user }}</b><span>{{ role_label }}</span></div>
+      <a href="{% url 'mot_de_passe' %}" title="Changer mon mot de passe" class="iconbtn" style="width:32px;height:32px;background:none;border:0;color:#7d889d">{% icon "key" 16 %}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button title="Se déconnecter">{% icon "log-out" 17 %}</button></form>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <button class="burger" type="button" aria-label="Menu">{% icon "menu" 22 %}</button>
+      <form class="search" action="{% url 'recherche' %}" role="search">{% icon "search" %}<input name="q" value="{{ request.GET.q|default:'' }}" placeholder="Rechercher un équipement, un ordre, une pièce…" aria-label="Recherche" minlength="2"></form>
+      <span class="spacer"></span>
+      {% if can.demande_creer %}<a class="btn sm" href="{% url 'demande_new' %}">{% icon "alert-triangle" %} Déclarer une panne</a>{% endif %}
+      <a class="iconbtn" href="{% url 'notifications' %}" title="Notifications" aria-label="Notifications">{% icon "bell" 20 %}
+        <span class="dot{% if not nb_notifs %} zero{% endif %}" id="notif-dot" data-url="{% url 'notifications_compte' %}" data-last="{{ notif_dernier }}">{{ nb_notifs }}</span></a>
+    </header>
+    <main class="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="msgs" role="status" aria-live="polite">
+  {% for m in messages %}<div class="toast {{ m.tags }}"><div class="t"><b>{{ m }}</b></div><button class="x" type="button" aria-label="Fermer">✕</button></div>{% endfor %}
+</div>
+<script src="{% static 'maintenance/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

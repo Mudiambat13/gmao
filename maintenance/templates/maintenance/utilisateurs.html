@@ -1,0 +1,8 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Utilisateurs</h2><div class="sub">{{ lignes|length }} compte{{ lignes|length|pluralize }} · 9 rôles disponibles</div></div></div>
+<div class="grid" style="grid-template-columns:2fr 1fr;align-items:start">
+  <div class="card tight"><div class="tw"><table><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Dernière connexion</th><th>État</th></tr></thead><tbody>{% for l in lignes %}<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="avatar">{{ l.u.first_name|default:l.u.username|slice:":1"|upper }}</span><div><a href="{% url 'utilisateur_detail' l.u.pk %}"><b>{{ l.u|nom_user }}</b></a><span class="sub" style="display:block">{{ l.u.username }}</span></div></div></td><td>{{ l.role_label }}</td><td class="muted">{{ l.u.last_login|date:"d/m/Y H:i"|default:"jamais" }}</td><td>{% if l.u.is_active %}<span class="badge b-actif">Actif</span>{% else %}<span class="badge b-reforme">Désactivé</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><div class="card-h"><h3>{% icon "user-plus" %} Nouvel utilisateur</h3></div><form method="post">{% csrf_token %}{% include "maintenance/_champs.html" %}<button class="btn mt">{% icon "check" %} Créer le compte</button></form></div></div>
+{% endblock %}

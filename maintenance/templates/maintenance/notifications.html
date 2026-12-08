@@ -1,0 +1,11 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Notifications</h2><div class="sub">Alertes automatiques et messages du workflow</div></div>
+  <div class="actions"><a class="btn sec" href="{% if non_lues %}{% url 'notifications' %}{% else %}?non_lues=1{% endif %}">{% if non_lues %}Toutes{% else %}Non lues seulement{% endif %}</a>
+  <form method="post" action="{% url 'notifications_tout_lire' %}">{% csrf_token %}<button class="btn sec">{% icon "check" %} Tout marquer comme lu</button></form></div></div>
+<div class="card tight">{% for n in page %}<a class="notif t-{{ n.type_notif }} {% if not n.lue %}new{% endif %}" href="{% if n.lien %}{% url 'notification_ouvrir' n.pk %}{% else %}#{% endif %}">
+  <span class="ico">{% icon "bell" 18 %}</span><div style="flex:1"><b>{{ n.titre }}</b><div class="muted">{{ n.message }}</div><div class="muted small">{{ n.cree_le|date:"d/m/Y H:i" }}</div></div>{% if not n.lue %}<span class="badge b-en_cours">Nouveau</span>{% endif %}</a>
+{% empty %}<div class="empty">{% icon "bell" %}Aucune notification.</div>{% endfor %}</div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Page introuvable{% endblock %}
+{% block content %}
+<div class="card center" style="max-width:520px;margin:60px auto">
+  <div class="kpi bad" style="justify-content:center;box-shadow:none;border:0"><div class="ico">{% icon "search" %}</div></div>
+  <h2>Page introuvable</h2>
+  <p class="muted">Cette page n'existe pas ou a été supprimée.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Retour au tableau de bord</a>
+</div>
+{% endblock %}

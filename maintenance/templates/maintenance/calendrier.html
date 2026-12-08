@@ -1,0 +1,10 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Calendrier{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Calendrier de maintenance</h2><div class="sub">Ordres prévus et échéances préventives</div></div>
+  <div class="actions"><a class="btn sec" href="?mois={{ prev }}">{% icon "chevron-left" %}</a><b style="min-width:140px;text-align:center">{{ titre }}</b><a class="btn sec" href="?mois={{ suiv }}">{% icon "chevron-right" %}</a><a class="btn sec" href="{% url 'calendrier' %}">Aujourd'hui</a></div></div>
+<div class="legend mb"><span><i style="background:var(--teal)"></i>Préventif</span><span><i style="background:var(--bad)"></i>Correctif</span><span><i style="background:#7f1d1d"></i>En retard</span><span><i style="background:#94a3b8"></i>Terminé</span><span><i style="border:1px dashed var(--warn)"></i>Échéance de plan</span></div>
+<table class="cal"><thead><tr>{% for j in jours %}<th>{{ j }}</th>{% endfor %}</tr></thead><tbody>
+{% for sem in semaines %}<tr>{% for d in sem %}<td class="{% if d.month != mois %}autre{% endif %} {% if d == today %}auj{% endif %}"><span class="d">{{ d.day }}</span>
+  {% for e in events|get:d %}<a class="ev {{ e.classe }}" href="{{ e.url }}" title="{{ e.label }}">{{ e.label }}</a>{% endfor %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+{% endblock %}

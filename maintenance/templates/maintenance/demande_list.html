@@ -1,0 +1,20 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Demandes d'intervention{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Demandes d'intervention</h2><div class="sub">{{ page.paginator.count }} demande{{ page.paginator.count|pluralize }}</div></div>
+  {% if can.demande_creer %}<a class="btn" href="{% url 'demande_new' %}">{% icon "plus" %} Nouvelle demande</a>{% endif %}</div>
+<form class="filters" method="get">
+  <input class="form-input q" name="q" value="{{ g.q }}" placeholder="N°, équipement, description…">
+  <select class="form-input" name="statut"><option value="">Tous statuts</option><option value="attente" {% if g.statut == "attente" %}selected{% endif %}>En attente de traitement</option>{% for v,l in statuts %}<option value="{{ v }}" {% if g.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="type_demande"><option value="">Toute nature</option>{% for v,l in types %}<option value="{{ v }}" {% if g.type_demande == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="priorite"><option value="">Priorité</option>{% for v,l in priorites %}<option value="{{ v }}" {% if g.priorite == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <label class="form-check"><input type="checkbox" name="mes" value="1" {% if g.mes %}checked{% endif %}> Mes demandes</label>
+  <button class="btn sm">{% icon "filter" %} Filtrer</button><a class="btn sm sec" href="{% url 'demande_list' %}">Réinitialiser</a></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>N°</th><th>Équipement</th><th>Description</th><th>Priorité</th><th>Demandeur</th><th>Date</th><th>Statut</th></tr></thead><tbody>
+{% for d in page %}<tr><td><a href="{{ d.get_absolute_url }}"><b>{{ d.numero }}</b></a><span class="sub">{{ d.get_type_demande_display }}</span></td>
+  <td><a href="{{ d.actif.get_absolute_url }}">{{ d.actif.code }}</a><span class="sub">{{ d.actif.nom }}</span></td><td>{{ d.description|truncatechars:60 }}</td>
+  <td><span class="badge b-{{ d.priorite }}">{{ d.get_priorite_display }}</span></td><td>{{ d.demandeur|nom_user }}</td><td class="nowrap">{{ d.date_demande|date:"d/m/Y H:i" }}</td>
+  <td><span class="badge b-{{ d.statut }}">{{ d.get_statut_display }}</span></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">{% icon "inbox" %}Aucune demande.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ ot.numero }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'ot_list' %}">Ordres de travail</a> › {{ ot.numero }}</div>
+<div class="page-head"><div><h2>{{ ot.numero }} — {{ ot.titre }}</h2>
+  <div class="sub"><span class="badge b-{{ ot.statut }}">{{ ot.get_statut_display }}</span> <span class="badge b-{{ ot.type_ot }}">{{ ot.get_type_ot_display }}</span> <span class="badge b-{{ ot.priorite }}">{{ ot.get_priorite_display }}</span>{% if ot.en_retard %} <span class="badge b-retard">En retard</span>{% endif %}</div></div>
+  <div class="actions">
+    {% for a in actions %}<form method="post" action="{% url 'ot_action' ot.pk a.code %}" {% if a.code == 'annuler' or a.code == 'suspendre' or a.code == 'rouvrir' %}data-prompt="commentaire" data-prompt-label="Motif" data-confirm-title="{{ a.libelle }}" data-confirm="Précisez le motif (visible dans l'historique)." data-confirm-btn="{{ a.libelle }}"{% endif %}>{% csrf_token %}<button class="btn {{ a.style }}">{{ a.libelle }}</button></form>{% endfor %}
+    {% if can.ot_gerer %}<a class="btn sec" href="{% url 'ot_edit' ot.pk %}">{% icon "edit-2" %} Modifier</a>{% endif %}</div></div>
+<div class="card"><div class="stepper">{% for c,l,e in etapes|etapes_etat:ot.statut %}<div class="step {{ e }}"><span class="pt">{% if e == "done" %}{% icon "check" %}{% endif %}</span>{{ l }}</div>{% endfor %}</div>
+  {% if ot.statut == "suspendu" %}<div class="note warn mt">{% icon "pause" %}<div>Intervention suspendue.</div></div>{% endif %}{% if ot.statut == "annule" %}<div class="note bad mt">{% icon "x-circle" %}<div>Ordre annulé.</div></div>{% endif %}</div>
+
+<div class="grid g2 mt">
+  <div class="card"><div class="card-h"><h3>{% icon "info" %} Informations</h3></div><dl class="dl">
+    <dt>Équipement</dt><dd><a href="{{ ot.actif.get_absolute_url }}"><b>{{ ot.actif.code }}</b> — {{ ot.actif.nom }}</a></dd>
+    <dt>Affecté à</dt><dd>{{ ot.technicien|default:"—" }}{% if ot.equipe %} · équipe {{ ot.equipe }}{% endif %}</dd>
+    <dt>Échéance prévue</dt><dd>{{ ot.date_prevue|date:"d/m/Y"|default:"—" }}</dd>
+    <dt>Début / fin réels</dt><dd>{{ ot.debut_reel|date:"d/m/Y H:i"|default:"—" }} → {{ ot.fin_reel|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt>Durée</dt><dd>{{ ot.duree_heures|default:"—" }} h</dd>
+    {% if ot.plan %}<dt>Plan préventif</dt><dd><a href="{{ ot.plan.get_absolute_url }}">{{ ot.plan.nom }}</a></dd>{% endif %}
+    {% if ot.demande %}<dt>Demande</dt><dd><a href="{{ ot.demande.get_absolute_url }}">{{ ot.demande.numero }}</a></dd>{% endif %}
+    {% if ot.valide_par %}<dt>Validé par</dt><dd>{{ ot.valide_par|nom_user }} · {{ ot.valide_le|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>Description</dt><dd>{{ ot.description|default:"—"|linebreaksbr }}</dd></dl>
+    {% if can.ot_gerer and ot.statut != "annule" and ot.statut != "valide" %}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><form method="post" action="{% url 'ot_affecter' ot.pk %}" class="inline-form">{% csrf_token %}<div class="field">{{ affect_form.technicien }}</div><div class="field">{{ affect_form.equipe }}</div><button class="btn sec">{% icon "user-check" %} Affecter</button></form>{% endif %}</div>
+  <div class="card"><div class="card-h"><h3>{% icon "alert-triangle" %} {% if ot.type_ot == "correctif" %}Panne &amp; diagnostic{% else %}Compte rendu{% endif %}</h3></div><dl class="dl">
+    {% if ot.type_ot == "correctif" %}<dt>Date de panne</dt><dd>{{ ot.date_panne|date:"d/m/Y H:i"|default:"—" }}</dd><dt>Remise en service</dt><dd>{{ ot.date_remise_service|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt>Arrêt</dt><dd>{% if ot.duree_arret_h %}<b>{{ ot.duree_arret_h|heures }}</b>{% else %}—{% endif %}</dd><dt>Cause</dt><dd>{{ ot.get_cause_panne_display|default:"—" }}</dd>
+    <dt>Diagnostic</dt><dd>{{ ot.diagnostic|default:"—"|linebreaksbr }}</dd><dt>Actions correctives</dt><dd>{{ ot.actions_correctives|default:"—"|linebreaksbr }}</dd>{% endif %}
+    <dt>Rapport</dt><dd>{{ ot.rapport|default:"—"|linebreaksbr }}</dd><dt>Observations</dt><dd>{{ ot.observations|default:"—"|linebreaksbr }}</dd></dl></div>
+</div>
+
+{% if can.rapport_voir %}<div class="card mt"><div class="card-h"><h3>{% icon "dollar-sign" %} Coûts ({{ ot.devise }})</h3></div><div class="grid g4">
+  <div><div class="muted small">Estimé</div><b style="font-size:19px">{{ ot.cout_estime|montant:ot.devise }}</b></div><div><div class="muted small">Main-d'œuvre</div><b style="font-size:19px">{{ ot.cout_main_oeuvre|montant:ot.devise }}</b></div>
+  <div><div class="muted small">Pièces</div><b style="font-size:19px">{{ ot.cout_pieces|montant:ot.devise }}</b></div><div><div class="muted small">Sous-traitance</div><b style="font-size:19px">{{ ot.cout_externe|montant:ot.devise }}</b></div>
+  <div><div class="muted small">Total réel</div><b style="font-size:19px;color:var(--brand-d)">{{ ot.cout_total|montant:ot.devise }}</b>{% if ot.cout_estime %}<div class="small {% if ot.ecart_budget > 0 %}link-red{% endif %}">écart {{ ot.ecart_budget|montant:ot.devise }}</div>{% endif %}</div></div></div>{% endif %}
+
+<div class="grid g2 mt">
+  <div class="card"><div class="card-h"><h3>{% icon "check-square" %} Tâches</h3><span class="muted small">{{ taches|length }}</span></div>
+    {% if taches %}<ul class="checklist">{% for t in taches %}<li class="{% if t.fait %}done{% endif %}">
+      {% if executer %}<form method="post" action="{% url 'tache_toggle' t.pk %}">{% csrf_token %}<button class="tick" aria-label="Basculer">{% if t.fait %}{% icon "check" %}{% endif %}</button></form>{% else %}<span class="tick">{% if t.fait %}{% icon "check" %}{% endif %}</span>{% endif %}
+      <span class="lbl grow">{{ t.libelle }}</span>{% if executer %}<form method="post" action="{% url 'tache_delete' t.pk %}">{% csrf_token %}<button class="link-red" aria-label="Supprimer">{% icon "x" 14 %}</button></form>{% endif %}</li>{% endfor %}</ul>{% else %}<div class="empty">Aucune tâche.</div>{% endif %}
+    {% if executer %}<form method="post" action="{% url 'tache_add' ot.pk %}" class="inline-form mt">{% csrf_token %}<div class="field grow">{{ tache_form.libelle }}</div><button class="btn sm">{% icon "plus" %} Ajouter</button></form>{% endif %}</div>
+  <div class="card"><div class="card-h"><h3>{% icon "package" %} Pièces utilisées</h3></div>
+    {% if lignes %}<table><thead><tr><th>Pièce</th><th class="right">Qté</th>{% if can.rapport_voir %}<th class="right">Total</th>{% endif %}<th></th></tr></thead><tbody>
+      {% for l in lignes %}<tr><td><a href="{{ l.piece.get_absolute_url }}">{{ l.piece.nom }}</a><span class="sub">{{ l.piece.reference }}</span></td><td class="right">{{ l.quantite }}</td>{% if can.rapport_voir %}<td class="right">{{ l.total|montant:ot.devise }}</td>{% endif %}
+      <td class="right">{% if pieces_ok %}<form method="post" action="{% url 'ligne_delete' l.pk %}" data-confirm="Retirer cette pièce ? Le stock sera restitué." data-confirm-btn="Retirer">{% csrf_token %}<button class="link-red">{% icon "x" 14 %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty">Aucune pièce sortie du stock.</div>{% endif %}
+    {% if pieces_ok %}<form method="post" action="{% url 'ligne_add' ot.pk %}" class="inline-form mt">{% csrf_token %}<div class="field grow">{{ ligne_form.piece }}</div><div class="field" style="width:90px">{{ ligne_form.quantite }}</div>{% if peut_depasser %}<label class="form-check">{{ ligne_form.autoriser_depassement }} Forcer</label>{% endif %}<button class="btn sm">{% icon "plus" %} Sortir du stock</button></form>
+    <div class="help">La sortie de stock est liée à cet ordre et traçable.</div>{% endif %}</div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card"><div class="card-h"><h3>{% icon "clock" %} Historique</h3></div><ul class="timeline">{% for h in historique %}<li><b>{{ h.nouveau_statut|libelle_statut }}</b> <span class="muted">par {{ h.utilisateur|nom_user:"système" }}</span>{% if h.commentaire %}<div>{{ h.commentaire }}</div>{% endif %}<div class="when">{{ h.date|date:"d/m/Y H:i" }}</div></li>{% endfor %}</ul></div>
+  {% include "maintenance/_pj.html" %}
+</div>
+{% endblock %}

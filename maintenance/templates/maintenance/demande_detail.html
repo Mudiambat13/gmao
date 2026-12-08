@@ -1,0 +1,24 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ d.numero }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'demande_list' %}">Demandes</a> › {{ d.numero }}</div>
+<div class="page-head"><div><h2>{{ d.numero }} — {{ d.get_type_demande_display }}</h2><div class="sub"><span class="badge b-{{ d.statut }}">{{ d.get_statut_display }}</span> <span class="badge b-{{ d.priorite }}">{{ d.get_priorite_display }}</span></div></div>
+  <div class="actions">{% if peut_soumettre %}<form method="post" action="{% url 'demande_action' d.pk 'soumettre' %}">{% csrf_token %}<button class="btn">{% icon "send" %} Soumettre</button></form>{% endif %}
+  {% if d.ordre %}<a class="btn" href="{{ d.ordre.get_absolute_url }}">{% icon "clipboard" %} Voir l'ordre {{ d.ordre.numero }}</a>{% endif %}</div></div>
+<div class="card"><div class="stepper">{% for c,l,e in etapes|etapes_etat:d.statut %}<div class="step {{ e }}{% if d.statut == 'rejetee' and c == 'soumise' %} bad{% endif %}"><span class="pt">{% if e == "done" %}{% icon "check" %}{% endif %}</span>{{ l }}</div>{% endfor %}</div>
+  {% if d.statut == "rejetee" %}<div class="note bad mt">{% icon "x-circle" %}<div><b>Demande rejetée.</b> {{ d.motif_rejet }}</div></div>{% endif %}</div>
+<div class="grid g2 mt">
+  <div class="card"><div class="card-h"><h3>Détails</h3></div><dl class="dl"><dt>Équipement</dt><dd><a href="{{ d.actif.get_absolute_url }}"><b>{{ d.actif.code }}</b> — {{ d.actif.nom }}</a></dd>
+    <dt>Demandeur</dt><dd>{{ d.demandeur|nom_user:"—" }}</dd><dt>Date</dt><dd>{{ d.date_demande|date:"d/m/Y H:i" }}</dd>
+    <dt>Description</dt><dd>{{ d.description|linebreaksbr }}</dd>
+    {% if d.analyse %}<dt>Analyse</dt><dd>{{ d.analyse|linebreaksbr }}<div class="muted small">par {{ d.analyse_par|nom_user }}</div></dd>{% endif %}
+    {% if d.decide_par %}<dt>Décision</dt><dd>{{ d.decide_par|nom_user }} · {{ d.decide_le|date:"d/m/Y H:i" }}</dd>{% endif %}</dl></div>
+  {% if peut_traiter %}<div class="card"><div class="card-h"><h3>{% icon "check-circle" %} Traitement</h3></div>
+    {% if d.statut == "soumise" %}<form method="post" action="{% url 'demande_action' d.pk 'analyser' %}">{% csrf_token %}<div class="field"><label>Analyse technique</label>{{ decision_form.texte }}</div><button class="btn">Marquer comme analysée</button></form>
+    {% elif d.statut == "analysee" %}<div class="actions"><form method="post" action="{% url 'demande_action' d.pk 'approuver' %}">{% csrf_token %}<button class="btn">{% icon "check" %} Approuver</button></form>
+      <form method="post" action="{% url 'demande_action' d.pk 'rejeter' %}" data-prompt="texte" data-prompt-label="Motif du rejet" data-prompt-required="1" data-confirm-title="Rejeter la demande" data-confirm="Indiquez pourquoi cette demande est rejetée." data-confirm-btn="Rejeter" data-danger>{% csrf_token %}<button class="btn sec">{% icon "x" %} Rejeter</button></form></div>
+    {% elif d.statut == "approuvee" %}<form method="post" action="{% url 'demande_convertir' d.pk %}">{% csrf_token %}{% with form=conversion_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn mt">{% icon "clipboard" %} Créer l'ordre de travail</button></form>
+    {% else %}<div class="empty">Aucune action en attente.</div>{% endif %}</div>{% endif %}
+</div>
+<div class="mt">{% include "maintenance/_pj.html" %}</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Catégories & sites{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Catégories, sites &amp; départements</h2><div class="sub">Listes de référence utilisées dans toute l'application</div></div></div>
+<div class="grid g3">{% for b in blocs %}<div class="card"><div class="card-h"><h3>{{ b.titre }}</h3></div>
+  <ul class="stat-list">{% for o in b.objets %}<li><span>{{ o.nom }} <span class="muted small">({{ o.n }})</span></span>{% if can.actif_gerer %}<form method="post" action="{% url 'referentiel_delete' b.cle o.pk %}" data-confirm="Supprimer « {{ o.nom }} » ?" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="link-red">{% icon "x" 14 %}</button></form>{% endif %}</li>{% empty %}<li><span>Aucun élément</span></li>{% endfor %}</ul>
+  {% if can.actif_gerer %}<form method="post" class="mt">{% csrf_token %}{% include "maintenance/_champs.html" with form=b.form %}<button class="btn sm">{% icon "plus" %} Ajouter</button></form>{% endif %}</div>{% endfor %}</div>
+{% endblock %}

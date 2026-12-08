@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ plan.nom }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'plan_list' %}">Maintenance préventive</a> › {{ plan.actif.code }}</div>
+<div class="page-head"><div><h2>{{ plan.nom }}</h2><div class="sub"><a href="{{ plan.actif.get_absolute_url }}">{{ plan.actif.code }} — {{ plan.actif.nom }}</a></div></div>
+  <div class="actions">{% if can.ot_gerer %}<form method="post" action="{% url 'plan_generer_ot' plan.pk %}">{% csrf_token %}<button class="btn">{% icon "plus" %} Créer l'ordre</button></form>{% endif %}
+  {% if can.plan_gerer %}<a class="btn sec" href="{% url 'plan_edit' plan.pk %}">{% icon "edit-2" %} Modifier</a>
+  <form method="post" action="{% url 'plan_delete' plan.pk %}" data-confirm="Supprimer ce plan ?" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="btn sec">{% icon "trash-2" %}</button></form>{% endif %}</div></div>
+<div class="card"><dl class="dl"><dt>État</dt><dd><span class="badge b-{{ plan.etat }}">{% if plan.etat == "retard" %}En retard{% elif plan.etat == "bientot" %}Bientôt{% else %}À jour{% endif %}</span></dd>
+  <dt>Fréquence</dt><dd>{{ plan.get_frequence_display }}</dd>
+  <dt>Dernière réalisation</dt><dd>{{ plan.derniere_date|date:"d/m/Y"|default:"—" }}</dd>
+  <dt>Prochaine échéance</dt><dd>{{ plan.prochaine_date|date:"d/m/Y"|default:"—" }}</dd>
+  {% if plan.prochain_compteur %}<dt>Prochain compteur</dt><dd>{{ plan.prochain_compteur|floatformat:0 }} {{ plan.actif.unite }}</dd>{% endif %}
+  <dt>Rappel</dt><dd>{{ plan.rappel_jours }} jours avant l'échéance</dd>
+  <dt>Description</dt><dd>{{ plan.description|default:"—" }}</dd></dl></div>
+<div class="card tight mt"><div class="card-h"><h3>Ordres générés</h3></div>
+{% if ordres %}<table><tbody>{% for o in ordres %}<tr><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a></td><td>{{ o.date_creation|date:"d/m/Y" }}</td><td><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucun ordre généré.</div>{% endif %}</div>
+{% endblock %}

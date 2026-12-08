@@ -1,0 +1,91 @@
+{% extends "maintenance/base.html" %}{% load static gmao %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h2>Tableau de bord</h2><div class="sub">Vue d'ensemble de la maintenance · année {{ annee }} · <span class="live" id="maj">Données en direct</span></div></div>
+  <div class="row">
+    <form method="get" class="row" style="margin:0"><select class="form-input" name="annee" onchange="this.form.submit()" aria-label="Année">{% for a in annees %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></form>
+    {% if can.demande_creer %}<a class="btn sec" href="{% url 'demande_new' %}">{% icon "inbox" %} Nouvelle demande</a>{% endif %}
+    {% if can.ot_gerer %}<a class="btn" href="{% url 'ot_new' %}">{% icon "plus" %} Ordre de travail</a>{% endif %}
+  </div>
+</div>
+
+{# ---- Indicateurs de performance ---- #}
+<div class="card perf">
+  <div>
+    <div class="lab">{% icon "activity" 15 %} Disponibilité du parc</div>
+    <div class="gauge"><canvas id="c-gauge" aria-label="Disponibilité"></canvas><div class="val"><span data-k="kpi.dispo" data-fmt="pct">{{ d.kpi.dispo|pct:1 }}</span><small>sur l'année</small></div></div>
+  </div>
+  <div><div class="lab">{% icon "clock" 15 %} MTBF</div><div class="big"><span data-k="kpi.mtbf" data-fmt="h">{{ d.kpi.mtbf|heures }}</span></div><div class="hint">Temps moyen entre deux pannes</div></div>
+  <div><div class="lab">{% icon "tool" 15 %} MTTR</div><div class="big"><span data-k="kpi.mttr" data-fmt="h">{{ d.kpi.mttr|heures }}</span></div><div class="hint">Temps moyen de réparation</div></div>
+  <div><div class="lab">{% icon "repeat" 15 %} Préventif réalisé</div><div class="big"><span data-k="kpi.taux_preventif" data-fmt="pct">{{ d.kpi.taux_preventif|pct }}</span></div><div class="hint">Réalisé / planifié · correctif : <b data-k="kpi.taux_correctif" data-fmt="pct">{{ d.kpi.taux_correctif|pct }}</b></div></div>
+  <div><div class="lab">{% icon "flag" 15 %} Respect du planning</div><div class="big"><span data-k="kpi.respect_planning" data-fmt="pct">{{ d.kpi.respect_planning|pct }}</span></div><div class="hint">Interventions terminées à temps · <a href="{% url 'kpi' %}">détail</a></div></div>
+</div>
+
+{# ---- Cartes ---- #}
+<div class="kpis">
+  <a class="kpi info" href="{% url 'actif_list' %}"><div class="ico">{% icon "truck" %}</div><div><div class="n" data-k="cartes.equipements">{{ d.cartes.equipements }}</div><div class="l">Équipements</div></div></a>
+  <a class="kpi ok" href="{% url 'actif_list' %}?statut=actif"><div class="ico">{% icon "check-circle" %}</div><div><div class="n" data-k="cartes.operationnels">{{ d.cartes.operationnels }}</div><div class="l">Opérationnels</div></div></a>
+  <a class="kpi bad" href="{% url 'actif_list' %}?statut=panne"><div class="ico">{% icon "alert-triangle" %}</div><div><div class="n" data-k="cartes.pannes">{{ d.cartes.pannes }}</div><div class="l">En panne</div></div></a>
+  <a class="kpi warn" href="{% url 'ot_list' %}?statut=en_cours"><div class="ico">{% icon "play" %}</div><div><div class="n" data-k="cartes.en_cours">{{ d.cartes.en_cours }}</div><div class="l">Interventions en cours</div></div></a>
+  <a class="kpi ok" href="{% url 'ot_list' %}?statut=termine"><div class="ico">{% icon "check" %}</div><div><div class="n" data-k="cartes.terminees">{{ d.cartes.terminees }}</div><div class="l">Terminées ({{ annee }})</div></div></a>
+  <a class="kpi bad" href="{% url 'ot_list' %}?statut=retard"><div class="ico">{% icon "clock" %}</div><div><div class="n" data-k="cartes.retard">{{ d.cartes.retard }}</div><div class="l">Interventions en retard</div></div></a>
+  <a class="kpi teal" href="{% url 'plan_list' %}?etat=bientot"><div class="ico">{% icon "calendar" %}</div><div><div class="n" data-k="cartes.preventifs_a_venir">{{ d.cartes.preventifs_a_venir }}</div><div class="l">Préventifs à venir</div></div></a>
+  <a class="kpi bad" href="{% url 'plan_list' %}?etat=retard"><div class="ico">{% icon "repeat" %}</div><div><div class="n" data-k="cartes.preventifs_retard">{{ d.cartes.preventifs_retard }}</div><div class="l">Préventifs en retard</div></div></a>
+  <a class="kpi violet" href="{% url 'demande_list' %}?statut=attente"><div class="ico">{% icon "inbox" %}</div><div><div class="n" data-k="cartes.demandes_attente">{{ d.cartes.demandes_attente }}</div><div class="l">Demandes en attente</div></div></a>
+  <a class="kpi warn" href="{% url 'piece_list' %}?bas=1"><div class="ico">{% icon "package" %}</div><div><div class="n" data-k="cartes.alertes_stock">{{ d.cartes.alertes_stock }}</div><div class="l">Alertes de stock</div></div></a>
+  {% if voir_couts %}<a class="kpi slate" href="{% url 'budget_list' %}"><div class="ico">{% icon "dollar-sign" %}</div><div><div class="n" data-k="cartes.depenses_mois" data-fmt="usd">{{ d.cartes.depenses_mois|usd }}</div><div class="l">Dépenses du mois</div></div></a>{% endif %}
+</div>
+
+{# ---- Graphiques ---- #}
+<div class="cols-12">
+  <div class="card s8"><div class="card-h"><h3>{% icon "trending-up" %} Pannes par mois &amp; temps de réparation</h3><span class="muted small">12 derniers mois</span></div>
+    <div class="chart-box"><canvas id="c-pannes"></canvas><div class="chart-empty"><div>{% icon "check-circle" %}<br>Aucune panne sur la période</div></div></div></div>
+  <div class="card s4"><div class="card-h"><h3>{% icon "repeat" %} Préventive / corrective</h3></div>
+    <div class="chart-box"><canvas id="c-repartition"></canvas><div class="chart-empty">Aucune intervention</div></div></div>
+</div>
+<div class="cols-12">
+  {% if voir_couts %}<div class="card s8"><div class="card-h"><h3>{% icon "dollar-sign" %} Dépenses de maintenance par mois</h3><span class="muted small">en USD · main-d'œuvre, pièces, sous-traitance</span></div>
+    <div class="chart-box"><canvas id="c-depenses"></canvas><div class="chart-empty">Aucune dépense enregistrée</div></div></div>{% endif %}
+  <div class="card {% if voir_couts %}s4{% else %}s12{% endif %}"><div class="card-h"><h3>{% icon "truck" %} État du parc</h3></div>
+    <div class="chart-box"><canvas id="c-statuts"></canvas><div class="chart-empty">Aucun équipement</div></div></div>
+</div>
+<div class="cols-12">
+  {% if voir_couts %}<div class="card s6"><div class="card-h"><h3>{% icon "bar-chart-2" %} Coût de maintenance par équipement</h3><span class="muted small">top 8 · {{ annee }}</span></div>
+    <div class="chart-box sm"><canvas id="c-cout-equip"></canvas><div class="chart-empty">Aucune intervention terminée</div></div></div>{% endif %}
+  <div class="card {% if voir_couts %}s6{% else %}s12{% endif %}"><div class="card-h"><h3>{% icon "activity" %} Disponibilité des équipements</h3><span class="legend"><span><i style="background:var(--ok)"></i>≥ 90 %</span><span><i style="background:var(--warn)"></i>75–90 %</span><span><i style="background:var(--bad)"></i>&lt; 75 %</span></span></div>
+    <div class="chart-box sm"><canvas id="c-dispo"></canvas><div class="chart-empty">Pas de données de disponibilité</div></div></div>
+</div>
+<div class="card"><div class="card-h"><h3>{% icon "award" %} Performance des techniciens</h3><span class="muted small">{{ annee }}</span></div>
+  <div class="chart-box sm"><canvas id="c-perf"></canvas><div class="chart-empty">Aucune intervention affectée</div></div></div>
+
+{# ---- Listes d'action ---- #}
+<div class="grid g2">
+  <div class="card tight"><div class="card-h"><h3>{% icon "repeat" %} Maintenance préventive</h3><a class="small" href="{% url 'plan_list' %}">Tout voir</a></div>
+    {% if d.listes.retard_plans or d.listes.a_venir %}<div class="tw"><table><tbody>
+      {% for p in d.listes.retard_plans %}<tr class="tr-late"><td><a href="{{ p.actif.get_absolute_url }}"><b>{{ p.actif.code }}</b></a><span class="sub">{{ p.nom }}</span></td><td><span class="badge b-retard">En retard</span></td>
+        <td class="right">{% if can.ot_gerer %}<form method="post" action="{% url 'plan_generer_ot' p.pk %}">{% csrf_token %}<button class="btn sm">Créer l'ordre</button></form>{% endif %}</td></tr>{% endfor %}
+      {% for p in d.listes.a_venir %}<tr class="tr-warn"><td><a href="{{ p.actif.get_absolute_url }}"><b>{{ p.actif.code }}</b></a><span class="sub">{{ p.nom }}{% if p.prochaine_date %} · {{ p.prochaine_date|date:"d/m/Y" }}{% endif %}</span></td><td><span class="badge b-bientot">Bientôt</span></td>
+        <td class="right">{% if can.ot_gerer %}<form method="post" action="{% url 'plan_generer_ot' p.pk %}">{% csrf_token %}<button class="btn sm sec">Créer l'ordre</button></form>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">{% icon "check-circle" %}Aucun entretien à planifier.</div>{% endif %}</div>
+
+  <div class="card tight"><div class="card-h"><h3>{% icon "clock" %} Interventions en retard</h3><a class="small" href="{% url 'ot_list' %}?statut=retard">Tout voir</a></div>
+    {% if d.listes.ots_retard %}<div class="tw"><table><tbody>
+      {% for o in d.listes.ots_retard %}<tr class="tr-late"><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a><span class="sub">{{ o.actif.code }} · {{ o.titre|truncatechars:34 }}</span></td>
+        <td><span class="badge b-{{ o.priorite }}">{{ o.get_priorite_display }}</span></td><td class="right muted small nowrap">prévu le {{ o.date_prevue|date:"d/m" }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">{% icon "check-circle" %}Aucune intervention en retard.</div>{% endif %}</div>
+
+  <div class="card tight"><div class="card-h"><h3>{% icon "package" %} Stock sous le seuil</h3><a class="small" href="{% url 'piece_list' %}?bas=1">Tout voir</a></div>
+    {% if d.listes.stock_bas %}<div class="tw"><table><tbody>
+      {% for p in d.listes.stock_bas %}<tr><td><a href="{{ p.get_absolute_url }}"><b>{{ p.nom }}</b></a><span class="sub">{{ p.reference }}</span></td>
+        <td class="right"><span class="badge b-{% if p.quantite <= 0 %}retard{% else %}bientot{% endif %}">{{ p.quantite }} / min. {{ p.seuil_alerte }}</span></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">{% icon "check-circle" %}Stock suffisant.</div>{% endif %}</div>
+</div>
+
+{{ js|json_script:"dash-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'maintenance/vendor/chart.umd.min.js' %}"></script>
+<script>document.getElementById("dash-data").dataset.url = "{% url 'api_dashboard' %}";</script>
+<script src="{% static 'maintenance/charts.js' %}"></script>
+{% endblock %}

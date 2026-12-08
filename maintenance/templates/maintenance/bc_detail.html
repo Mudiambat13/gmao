@@ -1,0 +1,28 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ bc.numero }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'bc_list' %}">Bons de commande</a> › {{ bc.numero }}</div>
+<div class="page-head"><div><h2>{{ bc.numero }} — {{ bc.fournisseur }}</h2><div class="sub"><span class="badge b-{{ bc.statut }}">{{ bc.get_statut_display }}</span>{% if bc.demande %} · demande <a href="{{ bc.demande.get_absolute_url }}">{{ bc.demande.numero }}</a>{% endif %}</div></div>
+  <div class="actions">
+    {% if peut_soumettre %}<form method="post" action="{% url 'bc_action' bc.pk 'soumettre' %}">{% csrf_token %}<button class="btn">{% icon "send" %} Soumettre pour validation</button></form>{% endif %}
+    {% if peut_valider %}<form method="post" action="{% url 'bc_action' bc.pk 'valider' %}">{% csrf_token %}<button class="btn green">{% icon "check" %} Valider</button></form>{% endif %}
+    {% if peut_envoyer %}<form method="post" action="{% url 'bc_action' bc.pk 'envoyer' %}">{% csrf_token %}<button class="btn">{% icon "send" %} Marquer comme envoyé</button></form>{% endif %}
+    {% if peut_annuler %}<form method="post" action="{% url 'bc_action' bc.pk 'annuler' %}" data-confirm="Annuler ce bon de commande ?" data-confirm-btn="Annuler le bon" data-danger>{% csrf_token %}<button class="btn sec">Annuler</button></form>{% endif %}
+    {% if gerer %}<a class="btn sec" href="{% url 'facture_new' %}?bc={{ bc.pk }}">{% icon "credit-card" %} Saisir une facture</a>{% endif %}</div></div>
+<div class="card"><dl class="dl"><dt>Date de commande</dt><dd>{{ bc.date_commande|date:"d/m/Y" }}</dd><dt>Livraison prévue</dt><dd>{{ bc.livraison_prevue|date:"d/m/Y"|default:"—" }}</dd><dt>Notes</dt><dd>{{ bc.notes|default:"—" }}</dd>{% if bc.valide_par %}<dt>Validé par</dt><dd>{{ bc.valide_par|nom_user }} · {{ bc.valide_le|date:"d/m/Y" }}</dd>{% endif %}</dl></div>
+{% if peut_recevoir %}<form method="post" action="{% url 'bc_reception' bc.pk %}">{% csrf_token %}{% endif %}
+<div class="card tight mt"><div class="card-h"><h3>Lignes</h3>{% if peut_recevoir %}<span class="muted small">Saisissez les quantités reçues : le stock est mis à jour automatiquement</span>{% endif %}</div><table><thead><tr><th>Désignation</th><th class="right">Commandé</th><th class="right">Reçu</th><th class="right">Prix</th><th class="right">Total</th>{% if peut_recevoir %}<th style="width:120px">Réception</th>{% endif %}<th></th></tr></thead><tbody>
+{% for l in lignes %}<tr><td>{{ l.designation }}{% if l.piece %}<span class="sub">{{ l.piece.reference }}</span>{% endif %}</td><td class="right">{{ l.quantite }}</td><td class="right">{{ l.quantite_recue }}</td><td class="right">{{ l.prix_unitaire|montant:bc.devise }}</td><td class="right">{{ l.total|montant:bc.devise }}</td>
+  {% if peut_recevoir %}<td>{% if l.reste %}<input class="form-input" type="number" min="0" max="{{ l.reste }}" name="qte_{{ l.pk }}" placeholder="max {{ l.reste }}">{% else %}<span class="badge b-ok">Soldé</span>{% endif %}</td>{% endif %}
+  <td class="right">{% if modifiable %}<form method="post" action="{% url 'bc_ligne_delete' l.pk %}">{% csrf_token %}<button class="link-red">{% icon "x" 14 %}</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">Aucune ligne.</div></td></tr>{% endfor %}
+<tr class="total-row"><td colspan="4" class="right">Total</td><td class="right">{{ bc.total|montant:bc.devise }}</td><td colspan="2"></td></tr></tbody></table>
+{% if peut_recevoir %}<div style="padding:14px 18px;border-top:1px solid var(--line)" class="inline-form"><div class="field grow"><label>Notes de réception (n° BL…)</label><input class="form-input" name="notes"></div><button class="btn">{% icon "package" %} Enregistrer la réception</button></div>{% endif %}</div>
+{% if peut_recevoir %}</form>{% endif %}
+{% if modifiable %}<div class="card mt"><form method="post" action="{% url 'bc_ligne_add' bc.pk %}">{% csrf_token %}{% with form=ligne_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn sm mt">{% icon "plus" %} Ajouter une ligne</button></form></div>{% endif %}
+<div class="grid g2 mt">
+  <div class="card tight"><div class="card-h"><h3>Réceptions</h3></div>{% if receptions %}<table><tbody>{% for r in receptions %}<tr><td><b>{{ r.numero }}</b><span class="sub">{{ r.notes }}</span></td><td>{{ r.date|date:"d/m/Y" }}</td><td>{{ r.recu_par|nom_user }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune réception.</div>{% endif %}</div>
+  <div class="card tight"><div class="card-h"><h3>Factures</h3></div>{% if factures %}<table><tbody>{% for x in factures %}<tr><td><b>{{ x.numero_facture }}</b></td><td class="right">{{ x.montant|montant:x.devise }}</td><td><span class="badge b-{{ x.statut }}">{{ x.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune facture.</div>{% endif %}</div>
+</div>
+<div class="mt">{% include "maintenance/_pj.html" %}</div>
+{% endblock %}

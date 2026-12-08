@@ -1,0 +1,7 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Nouvelle demande{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Déclarer une panne / une anomalie</h2><div class="sub">La demande sera analysée puis transformée en ordre de travail</div></div><a class="btn sec" href="{% url 'demande_list' %}">{% icon "chevron-left" %} Retour</a></div>
+<div class="card" style="max-width:820px"><form method="post" enctype="multipart/form-data" data-warn-leave>{% csrf_token %}{% include "maintenance/_champs.html" %}
+  <div class="row mt"><button class="btn">{% icon "send" %} Enregistrer la demande</button><a class="btn sec" href="{% url 'demande_list' %}">Annuler</a></div></form></div>
+{% endblock %}

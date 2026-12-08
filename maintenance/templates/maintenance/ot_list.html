@@ -1,0 +1,22 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Ordres de travail{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Ordres de travail</h2><div class="sub">{{ page.paginator.count }} ordre{{ page.paginator.count|pluralize }}</div></div>
+  <div class="actions"><a class="btn sec" href="?{{ base_qs }}{% if base_qs %}&{% endif %}export=csv">{% icon "download" %} CSV</a>{% if can.ot_gerer %}<a class="btn" href="{% url 'ot_new' %}">{% icon "plus" %} Nouvel ordre</a>{% endif %}</div></div>
+<div class="pill-nav mb"><a href="{% url 'ot_list' %}" class="{% if not g.statut and not g.mes %}on{% endif %}">Tous</a><a href="?statut=ouverts" class="{% if g.statut == 'ouverts' %}on{% endif %}">Ouverts</a><a href="?statut=retard" class="{% if g.statut == 'retard' %}on{% endif %}">En retard</a><a href="?statut=en_cours" class="{% if g.statut == 'en_cours' %}on{% endif %}">En cours</a><a href="?statut=termine" class="{% if g.statut == 'termine' %}on{% endif %}">À valider</a><a href="?mes=1" class="{% if g.mes %}on{% endif %}">Mes ordres</a></div>
+<form class="filters" method="get">
+  <input class="form-input q" name="q" value="{{ g.q }}" placeholder="N°, titre, équipement…">
+  <select class="form-input" name="statut"><option value="">Tous statuts</option><option value="ouverts" {% if g.statut == "ouverts" %}selected{% endif %}>Ouverts</option><option value="retard" {% if g.statut == "retard" %}selected{% endif %}>En retard</option>{% for v,l in statuts %}<option value="{{ v }}" {% if g.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="type_ot"><option value="">Tous types</option>{% for v,l in types %}<option value="{{ v }}" {% if g.type_ot == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="priorite"><option value="">Priorité</option>{% for v,l in priorites %}<option value="{{ v }}" {% if g.priorite == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="technicien"><option value="">Technicien</option>{% for t in techniciens %}<option value="{{ t.pk }}" {% if g.technicien == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.nom }}</option>{% endfor %}</select>
+  <button class="btn sm">{% icon "filter" %} Filtrer</button><a class="btn sm sec" href="{% url 'ot_list' %}">Réinitialiser</a></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>N°</th><th>Équipement</th><th>Intervention</th><th>Type</th><th>Priorité</th><th>Technicien</th><th>Échéance</th><th>Statut</th>{% if can.rapport_voir %}<th class="right">Coût</th>{% endif %}</tr></thead><tbody>
+{% for o in page %}<tr class="{% if o.en_retard %}tr-late{% endif %}"><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a></td>
+  <td><a href="{{ o.actif.get_absolute_url }}">{{ o.actif.code }}</a><span class="sub">{{ o.actif.nom|truncatechars:22 }}</span></td><td>{{ o.titre|truncatechars:44 }}</td>
+  <td><span class="badge b-{{ o.type_ot }}">{{ o.get_type_ot_display }}</span></td><td><span class="badge b-{{ o.priorite }}">{{ o.get_priorite_display }}</span></td>
+  <td>{{ o.technicien|default:o.equipe|default:"—" }}</td><td class="nowrap">{{ o.date_prevue|date:"d/m/Y"|default:"—" }}{% if o.en_retard %}<span class="sub" style="color:var(--bad)">en retard</span>{% endif %}</td>
+  <td><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td>{% if can.rapport_voir %}<td class="right nowrap">{{ o.cout_total|montant:o.devise }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="9"><div class="empty">{% icon "clipboard" %}Aucun ordre ne correspond.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

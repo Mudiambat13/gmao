@@ -1,0 +1,12 @@
+from .achats import *  # noqa: F401,F403
+from .admin_views import *  # noqa: F401,F403
+from .auth_views import *  # noqa: F401,F403
+from .dashboard import *  # noqa: F401,F403
+from .demandes import *  # noqa: F401,F403
+from .equipes import *  # noqa: F401,F403
+from .fichiers import *  # noqa: F401,F403
+from .finance import *  # noqa: F401,F403
+from .ordres import *  # noqa: F401,F403
+from .parc import *  # noqa: F401,F403
+from .rapports import *  # noqa: F401,F403
+from .stock import *  # noqa: F401,F403

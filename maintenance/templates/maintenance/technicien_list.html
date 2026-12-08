@@ -1,0 +1,13 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Techniciens{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Techniciens</h2><div class="sub">Compétences, disponibilité et performance de l'année</div></div>{% if can.technicien_gerer %}<a class="btn" href="{% url 'technicien_new' %}">{% icon "plus" %} Nouveau technicien</a>{% endif %}</div>
+<form class="filters" method="get"><input class="form-input q" name="q" value="{{ g.q }}" placeholder="Nom, spécialité, compétence…"><label class="form-check"><input type="checkbox" name="dispo" value="1" {% if g.dispo %}checked{% endif %}> Disponibles uniquement</label><button class="btn sm">{% icon "filter" %} Filtrer</button></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>Technicien</th><th>Spécialités</th><th>En cours</th><th>Terminées</th><th>Ponctualité</th><th>Note</th><th>Disponibilité</th></tr></thead><tbody>
+{% for t in page %}<tr><td><a href="{{ t.get_absolute_url }}"><b>{{ t.nom }}</b></a><span class="sub">{{ t.departement|default:"" }}</span></td><td>{{ t.specialites|truncatechars:48 }}</td><td>{{ t.nb_ouverts }}</td><td>{{ t.perf.terminees|default:0 }}</td>
+  <td>{% if t.perf.ponctualite is not None %}<div class="progress {% if t.perf.ponctualite >= 85 %}ok{% elif t.perf.ponctualite >= 65 %}warn{% else %}bad{% endif %}"><i style="width:{{ t.perf.ponctualite|floatformat:0 }}%"></i></div><span class="small muted">{{ t.perf.ponctualite|pct }}</span>{% else %}—{% endif %}</td>
+  <td>{% if t.perf.note %}<span style="color:var(--warn)">{{ t.perf.note|etoiles }}</span> <span class="small muted">{{ t.perf.note|floatformat:1 }}</span>{% else %}—{% endif %}</td>
+  <td>{% if t.actif and t.disponible %}<span class="badge b-actif">Disponible</span>{% elif t.actif %}<span class="badge b-maintenance">Occupé</span>{% else %}<span class="badge b-reforme">Inactif</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">Aucun technicien.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Fournisseurs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Fournisseurs</h2><div class="sub">{{ page.paginator.count }} fournisseur{{ page.paginator.count|pluralize }}</div></div>{% if can.fournisseur_gerer %}<a class="btn" href="{% url 'fournisseur_new' %}">{% icon "plus" %} Nouveau fournisseur</a>{% endif %}</div>
+<form class="filters" method="get"><input class="form-input q" name="q" value="{{ q }}" placeholder="Nom, contact…"><button class="btn sm">{% icon "search" %} Rechercher</button></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>Fournisseur</th><th>Contact</th><th>Téléphone</th><th>E-mail</th><th></th></tr></thead><tbody>
+{% for f in page %}<tr><td><a href="{{ f.get_absolute_url }}"><b>{{ f.nom }}</b></a></td><td>{{ f.contact|default:"—" }}</td><td>{{ f.telephone|default:"—" }}</td><td>{{ f.email|default:"—" }}</td><td>{% if not f.actif %}<span class="badge b-reforme">Inactif</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">{% icon "users" %}Aucun fournisseur.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

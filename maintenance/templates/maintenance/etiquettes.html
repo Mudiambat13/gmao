@@ -1,0 +1,8 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Étiquettes QR{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Étiquettes QR</h2><div class="sub">{{ items|length }} étiquette{{ items|length|pluralize }} à coller sur les équipements</div></div>
+  <button class="btn" onclick="window.print()">{% icon "printer" %} Imprimer</button></div>
+<div class="labels">{% for it in items %}<div class="label">{{ it.svg|safe }}<div><b>{{ it.actif.code }}</b><span>{{ it.actif.nom }}</span><span>{{ it.actif.site|default:"" }}</span><span>Scanner pour déclarer une panne</span></div></div>
+{% empty %}<div class="empty card">Aucun équipement.</div>{% endfor %}</div>
+{% endblock %}

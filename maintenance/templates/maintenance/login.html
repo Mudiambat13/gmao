@@ -1,0 +1,32 @@
+{% load static gmao %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion · {{ entreprise|default:"MaintPro" }}</title><link rel="stylesheet" href="{% static 'maintenance/style.css' %}"></head>
+<body>
+<div class="login-wrap">
+  <section class="login-art">
+    <div class="brand" style="padding:0"><span class="logo">{% icon "tool" 20 %}</span><div>MaintPro<small>Gestion de maintenance assistée par ordinateur</small></div></div>
+    <div>
+      <h1>Gardez vos équipements en service, et vos coûts sous contrôle.</h1>
+      <p>Pannes, maintenance préventive, pièces de rechange, achats et indicateurs de performance réunis dans un seul outil.</p>
+      <ul>
+        <li>{% icon "grid" %} Un QR code sur chaque équipement pour déclarer une panne en 10 secondes</li>
+        <li>{% icon "calendar" %} Entretiens préventifs planifiés et alertes avant échéance</li>
+        <li>{% icon "bar-chart-2" %} MTBF, MTTR, disponibilité et coûts, calculés automatiquement</li>
+      </ul>
+    </div>
+    <div class="small" style="color:#5f6b80">© {% now "Y" %} MaintPro</div>
+  </section>
+  <section class="login-form"><div class="box">
+    <h2>Connexion</h2><p class="muted mb">Identifiez-vous pour accéder à l'application.</p>
+    {% if bloque %}<div class="note bad">{% icon "lock" %}<div>Trop de tentatives échouées. Réessayez dans 15 minutes.</div></div>
+    {% elif form.errors %}<div class="note bad">{% icon "alert-circle" %}<div>Identifiant ou mot de passe incorrect.</div></div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="field"><label for="id_username">Identifiant</label><input class="form-input" id="id_username" name="username" autofocus required autocomplete="username"></div>
+      <div class="field"><label for="id_password">Mot de passe</label><input class="form-input" id="id_password" type="password" name="password" required autocomplete="current-password"></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" style="width:100%;justify-content:center;padding:11px">{% icon "log-out" %} Se connecter</button>
+    </form>
+    <p class="help mt">Mot de passe oublié ? Demandez sa réinitialisation à un administrateur.</p>
+  </div></section>
+</div>
+</body></html>

@@ -1,0 +1,9 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Inventaire{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Inventaire physique</h2><div class="sub">Saisissez les quantités comptées : seuls les écarts génèrent un mouvement « inventaire »</div></div>
+  <form class="row" method="get"><select class="form-input" name="categorie" onchange="this.form.submit()"><option value="">Toutes catégories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if cat == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select></form></div>
+<form method="post">{% csrf_token %}<div class="card tight"><div class="tw"><table><thead><tr><th>Emplacement</th><th>Pièce</th><th class="right">Théorique</th><th style="width:140px">Compté</th></tr></thead><tbody>
+{% for p in pieces %}<tr><td>{{ p.emplacement|default:"—" }}</td><td><b>{{ p.nom }}</b><span class="sub">{{ p.reference }}</span></td><td class="right">{{ p.quantite }} {{ p.unite }}</td><td><input class="form-input" type="number" min="0" name="compte_{{ p.pk }}" placeholder="{{ p.quantite }}"></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="sticky-bottom"><button class="btn">{% icon "check" %} Enregistrer l'inventaire</button></div></form>
+{% endblock %}

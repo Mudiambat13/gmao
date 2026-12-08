@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ t.nom }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'technicien_list' %}">Techniciens</a> › {{ t.nom }}</div>
+<div class="page-head"><div><h2>{{ t.nom }}</h2><div class="sub">{{ t.specialites }}</div></div>
+  <div class="actions">{% if can.technicien_gerer %}<form method="post" action="{% url 'technicien_dispo' t.pk %}">{% csrf_token %}<button class="btn sec">{% if t.disponible %}Marquer indisponible{% else %}Marquer disponible{% endif %}</button></form><a class="btn sec" href="{% url 'technicien_edit' t.pk %}">{% icon "edit-2" %} Modifier</a>{% endif %}</div></div>
+<div class="kpis"><div class="kpi ok"><div class="ico">{% icon "check-circle" %}</div><div><div class="n">{{ perf.terminees|default:0 }}</div><div class="l">Interventions {{ annee }}</div></div></div>
+  <div class="kpi info"><div class="ico">{% icon "clock" %}</div><div><div class="n">{{ heures_total|heures }}</div><div class="l">Heures travaillées</div></div></div>
+  <div class="kpi teal"><div class="ico">{% icon "flag" %}</div><div><div class="n">{{ perf.ponctualite|pct }}</div><div class="l">Ponctualité</div></div></div>
+  <div class="kpi warn"><div class="ico">{% icon "star" %}</div><div><div class="n">{% if perf.note %}{{ perf.note|floatformat:1 }}/5{% else %}—{% endif %}</div><div class="l">Note moyenne</div></div></div></div>
+<div class="grid g2 mt">
+  <div class="card"><div class="card-h"><h3>Fiche</h3></div><dl class="dl"><dt>Département</dt><dd>{{ t.departement|default:"—" }}</dd><dt>Compétences</dt><dd>{{ t.competences|default:"—" }}</dd><dt>Téléphone</dt><dd>{{ t.telephone|default:"—" }}</dd><dt>Compte</dt><dd>{{ t.utilisateur|default:"—" }}</dd>
+    {% if can.rapport_voir %}<dt>Taux horaire</dt><dd>{{ t.taux_horaire|montant:t.devise_taux }}</dd>{% endif %}<dt>Équipes</dt><dd>{% for e in equipes %}<a href="{{ e.get_absolute_url }}">{{ e.nom }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></dl></div>
+  <div class="card"><div class="card-h"><h3>{% icon "star" %} Évaluations</h3></div>
+    {% for e in evaluations %}<div style="padding:7px 0;border-bottom:1px solid var(--line)"><span style="color:var(--warn)">{{ e.note|etoiles }}</span> <span class="muted small">{{ e.date|date:"d/m/Y" }}{% if e.ordre %} · {{ e.ordre.numero }}{% endif %}</span><div>{{ e.commentaire }}</div></div>{% empty %}<div class="empty">Aucune évaluation.</div>{% endfor %}
+    {% if can.evaluer %}<form method="post" action="{% url 'evaluation_add' t.pk %}" class="mt">{% csrf_token %}{% with form=eval_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn sm">{% icon "plus" %} Évaluer</button></form>{% endif %}</div></div>
+<div class="card tight mt"><div class="card-h"><h3>Interventions récentes</h3></div>{% if ordres %}<table><tbody>{% for o in ordres %}<tr><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a><span class="sub">{{ o.actif.code }} · {{ o.titre|truncatechars:40 }}</span></td><td><span class="badge b-{{ o.type_ot }}">{{ o.get_type_ot_display }}</span></td><td class="right"><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune intervention.</div>{% endif %}</div>
+{% endblock %}

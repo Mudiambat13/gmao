@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Maintenance préventive{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Maintenance préventive</h2><div class="sub">Plans d'entretien périodiques ou basés sur le compteur</div></div>
+  <div class="actions">{% if can.ot_gerer %}<form method="post" action="{% url 'plans_generer_tous' %}">{% csrf_token %}<button class="btn sec">{% icon "refresh-cw" %} Générer les ordres à échéance</button></form>{% endif %}
+  {% if can.plan_gerer %}<a class="btn" href="{% url 'plan_new' %}">{% icon "plus" %} Nouveau plan</a>{% endif %}</div></div>
+<div class="pill-nav mb"><a href="{% url 'plan_list' %}" class="{% if not etat %}on{% endif %}">Tous</a><a href="?etat=retard" class="{% if etat == 'retard' %}on{% endif %}">En retard</a><a href="?etat=bientot" class="{% if etat == 'bientot' %}on{% endif %}">Bientôt</a><a href="?etat=ok" class="{% if etat == 'ok' %}on{% endif %}">À jour</a></div>
+<div class="card tight"><div class="tw"><table><thead><tr><th>Équipement</th><th>Plan</th><th>Fréquence</th><th>Dernière réalisation</th><th>Prochaine échéance</th><th>État</th><th></th></tr></thead><tbody>
+{% for p in page %}<tr class="{% if p.etat == 'retard' %}tr-late{% elif p.etat == 'bientot' %}tr-warn{% endif %}">
+  <td><a href="{{ p.actif.get_absolute_url }}"><b>{{ p.actif.code }}</b></a><span class="sub">{{ p.actif.nom }}</span></td>
+  <td><a href="{{ p.get_absolute_url }}">{{ p.nom }}</a></td><td>{{ p.get_frequence_display }}{% if p.intervalle_compteur %}<span class="sub">tous les {{ p.intervalle_compteur }} {{ p.actif.unite }}</span>{% endif %}</td>
+  <td>{{ p.derniere_date|date:"d/m/Y"|default:"—" }}</td>
+  <td>{{ p.prochaine_date|date:"d/m/Y"|default:"—" }}{% if p.prochain_compteur %}<span class="sub">ou à {{ p.prochain_compteur|floatformat:0 }} {{ p.actif.unite }}</span>{% endif %}</td>
+  <td><span class="badge b-{{ p.etat }}">{% if p.etat == "retard" %}En retard{% elif p.etat == "bientot" %}Bientôt{% else %}À jour{% endif %}</span></td>
+  <td class="right nowrap">{% if can.ot_gerer %}<form method="post" action="{% url 'plan_generer_ot' p.pk %}" style="display:inline">{% csrf_token %}<button class="btn sm sec">Créer l'ordre</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">Aucun plan.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

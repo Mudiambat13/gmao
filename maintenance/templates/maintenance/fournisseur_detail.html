@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ f.nom }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'fournisseur_list' %}">Fournisseurs</a> › {{ f.nom }}</div>
+<div class="page-head"><div><h2>{{ f.nom }}</h2><div class="sub">{{ f.contact }} · {{ f.telephone }} · {{ f.email }}</div></div>
+  <div class="actions">{% if can.fournisseur_gerer %}<a class="btn sec" href="{% url 'fournisseur_edit' f.pk %}">{% icon "edit-2" %} Modifier</a>
+  <form method="post" action="{% url 'fournisseur_delete' f.pk %}" data-confirm="Supprimer ce fournisseur ?" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="btn sec">{% icon "trash-2" %}</button></form>{% endif %}
+  {% if can.achat_gerer %}<a class="btn" href="{% url 'bc_new' %}?fournisseur={{ f.pk }}">{% icon "shopping-cart" %} Bon de commande</a>{% endif %}</div></div>
+{% if f.adresse or f.notes %}<div class="card"><dl class="dl"><dt>Adresse</dt><dd>{{ f.adresse|default:"—" }}</dd><dt>Notes</dt><dd>{{ f.notes|default:"—" }}</dd></dl></div>{% endif %}
+<div class="card tight mt"><div class="card-h"><h3>{% icon "list" %} Catalogue &amp; prix</h3></div>
+  {% if catalogue %}<table><thead><tr><th>Désignation</th><th>Pièce liée</th><th>Réf. fournisseur</th><th class="right">Prix</th><th>Délai</th><th></th></tr></thead><tbody>{% for a in catalogue %}<tr><td>{{ a.designation }}</td><td>{% if a.piece %}<a href="{{ a.piece.get_absolute_url }}">{{ a.piece.reference }}</a>{% else %}—{% endif %}</td><td>{{ a.reference_fournisseur }}</td><td class="right">{{ a.prix|montant:a.devise }}</td><td>{{ a.delai_jours }} j</td>
+    <td class="right">{% if can.fournisseur_gerer %}<form method="post" action="{% url 'article_delete' a.pk %}" data-confirm="Retirer cet article du catalogue ?" data-confirm-btn="Retirer">{% csrf_token %}<button class="link-red">{% icon "x" 14 %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Catalogue vide.</div>{% endif %}
+  {% if can.fournisseur_gerer %}<form method="post" action="{% url 'article_add' f.pk %}" style="padding:14px 18px;border-top:1px solid var(--line)">{% csrf_token %}{% with form=art_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn sm">{% icon "plus" %} Ajouter au catalogue</button></form>{% endif %}</div>
+<div class="grid g2 mt">
+  <div class="card tight"><div class="card-h"><h3>Commandes</h3></div>{% if commandes %}<table><tbody>{% for c in commandes %}<tr><td><a href="{{ c.get_absolute_url }}"><b>{{ c.numero }}</b></a><span class="sub">{{ c.date_commande|date:"d/m/Y" }}</span></td><td class="right">{{ c.total|montant:c.devise }}</td><td><span class="badge b-{{ c.statut }}">{{ c.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune commande.</div>{% endif %}</div>
+  <div class="card tight"><div class="card-h"><h3>Factures</h3></div>{% if factures %}<table><tbody>{% for x in factures %}<tr><td><b>{{ x.numero_facture }}</b><span class="sub">échéance {{ x.echeance|date:"d/m/Y" }}</span></td><td class="right">{{ x.montant|montant:x.devise }}</td><td><span class="badge b-{{ x.statut }}">{{ x.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune facture.</div>{% endif %}</div>
+</div>
+{% endblock %}

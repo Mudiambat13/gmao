@@ -1,0 +1,10 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Accès refusé{% endblock %}
+{% block content %}
+<div class="card center" style="max-width:520px;margin:60px auto">
+  <div class="kpi bad" style="justify-content:center;box-shadow:none;border:0"><div class="ico">{% icon "lock" %}</div></div>
+  <h2>Accès refusé</h2>
+  <p class="muted">Votre rôle ({{ role_label }}) ne permet pas d'effectuer cette action.<br>Si vous pensez que c'est une erreur, contactez un administrateur.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Retour au tableau de bord</a>
+</div>
+{% endblock %}

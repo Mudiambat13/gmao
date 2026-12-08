@@ -1,0 +1,20 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ d.numero }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'da_list' %}">Demandes d'achat</a> › {{ d.numero }}</div>
+<div class="page-head"><div><h2>{{ d.numero }}</h2><div class="sub"><span class="badge b-{{ d.statut }}">{{ d.get_statut_display }}</span> <span class="badge b-{{ d.urgence }}">{{ d.get_urgence_display }}</span> · {{ d.demandeur|nom_user }} · {{ d.date_demande|date:"d/m/Y" }}</div></div>
+  <div class="actions">{% if peut_soumettre %}<form method="post" action="{% url 'da_action' d.pk 'soumettre' %}">{% csrf_token %}<button class="btn">{% icon "send" %} Soumettre</button></form>{% endif %}
+  {% if peut_valider %}<form method="post" action="{% url 'da_action' d.pk 'valider' %}">{% csrf_token %}<button class="btn green">{% icon "check" %} Valider</button></form>
+    <form method="post" action="{% url 'da_action' d.pk 'rejeter' %}" data-prompt="texte" data-prompt-label="Motif du rejet" data-prompt-required="1" data-confirm-title="Rejeter la demande" data-confirm="Indiquez le motif." data-confirm-btn="Rejeter" data-danger>{% csrf_token %}<button class="btn sec">{% icon "x" %} Rejeter</button></form>{% endif %}
+  {% if peut_commander %}<a class="btn" href="{% url 'bc_new' %}?da={{ d.pk }}">{% icon "shopping-cart" %} Créer le bon de commande</a>{% endif %}</div></div>
+{% if d.statut == "rejetee" %}<div class="note bad">{% icon "x-circle" %}<div><b>Rejetée.</b> {{ d.motif_rejet }}</div></div>{% endif %}
+{% if d.valide_par %}<div class="note ok">{% icon "check-circle" %}<div>Validée par {{ d.valide_par|nom_user }} le {{ d.valide_le|date:"d/m/Y" }}.</div></div>{% endif %}
+<div class="card"><p>{{ d.justification|default:"—" }}</p></div>
+<div class="card tight mt"><div class="card-h"><h3>Articles demandés</h3></div><table><thead><tr><th>Désignation</th><th class="right">Quantité</th><th class="right">Prix estimé</th><th class="right">Total</th><th></th></tr></thead><tbody>
+{% for l in lignes %}<tr><td>{{ l.designation }}{% if l.piece %}<span class="sub">{{ l.piece.reference }}</span>{% endif %}</td><td class="right">{{ l.quantite }}</td><td class="right">{{ l.prix_estime|montant:d.devise }}</td><td class="right">{{ l.total|montant:d.devise }}</td>
+  <td class="right">{% if modifiable %}<form method="post" action="{% url 'da_ligne_delete' l.pk %}">{% csrf_token %}<button class="link-red">{% icon "x" 14 %}</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">Aucun article.</div></td></tr>{% endfor %}
+<tr class="total-row"><td colspan="3" class="right">Total estimé</td><td class="right">{{ d.total_estime|montant:d.devise }}</td><td></td></tr></tbody></table>
+{% if modifiable %}<form method="post" action="{% url 'da_ligne_add' d.pk %}" style="padding:14px 18px;border-top:1px solid var(--line)">{% csrf_token %}{% with form=ligne_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn sm">{% icon "plus" %} Ajouter</button></form>{% endif %}</div>
+{% if commandes %}<div class="card tight mt"><div class="card-h"><h3>Bons de commande liés</h3></div><table><tbody>{% for c in commandes %}<tr><td><a href="{{ c.get_absolute_url }}"><b>{{ c.numero }}</b></a></td><td>{{ c.fournisseur }}</td><td><span class="badge b-{{ c.statut }}">{{ c.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

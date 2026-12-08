@@ -1,0 +1,11 @@
+{% load gmao %}{% if form.non_field_errors %}<div class="note bad">{% icon "alert-circle" %}<div>{{ form.non_field_errors }}</div></div>{% endif %}
+<div class="fgrid">
+{% for f in form %}
+  {% if f.is_hidden %}{{ f }}{% else %}
+  <div class="field{% if f.widget_type == 'textarea' or f.name == 'description' or f.name == 'notes' %} full{% endif %}{% if f.widget_type == 'checkbox' %} check{% endif %}">
+    {% if f.widget_type == 'checkbox' %}<label>{{ f }} {{ f.label }}</label>{% else %}<label for="{{ f.id_for_label }}"{% if f.field.required %} class="required"{% endif %}>{{ f.label }}</label>{{ f }}{% endif %}
+    {% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}
+    {{ f.errors }}
+  </div>{% endif %}
+{% endfor %}
+</div>

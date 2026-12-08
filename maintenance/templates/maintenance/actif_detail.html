@@ -1,0 +1,63 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ actif.code }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'actif_list' %}">Équipements</a> › {{ actif.code }}</div>
+<div class="page-head"><div><h2>{{ actif.code }} — {{ actif.nom }}</h2>
+  <div class="sub"><span class="badge b-{{ actif.statut }}">{{ actif.get_statut_display }}</span> <span class="badge b-{{ actif.criticite }}">Criticité {{ actif.get_criticite_display|lower }}</span> {% if actif.sous_garantie %}<span class="badge b-ok">Sous garantie jusqu'au {{ actif.garantie_fin|date:"d/m/Y" }}</span>{% endif %}</div></div>
+  <div class="actions">
+    {% if can.demande_creer %}<a class="btn" href="{% url 'demande_new' %}?actif={{ actif.pk }}">{% icon "alert-triangle" %} Déclarer une panne</a>{% endif %}
+    {% if can.ot_gerer %}<a class="btn sec" href="{% url 'ot_new' %}?actif={{ actif.pk }}">{% icon "plus" %} Ordre de travail</a>{% endif %}
+    {% if can.plan_gerer %}<a class="btn sec" href="{% url 'plan_new' %}?actif={{ actif.pk }}">{% icon "repeat" %} Plan préventif</a>{% endif %}
+    {% if can.actif_gerer %}<a class="btn sec" href="{% url 'actif_edit' actif.pk %}">{% icon "edit-2" %} Modifier</a>
+    <form method="post" action="{% url 'actif_delete' actif.pk %}" data-confirm="Supprimer {{ actif.code }} ? Les équipements ayant un historique ne peuvent pas être supprimés (réformez-les)." data-confirm-title="Supprimer l'équipement" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="btn sec">{% icon "trash-2" %}</button></form>{% endif %}
+  </div></div>
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{% icon "info" %} Fiche technique</h3></div>
+    <dl class="dl">
+      <dt>Type</dt><dd>{{ actif.get_type_actif_display }}{% if actif.categorie %} · {{ actif.categorie }}{% endif %}</dd>
+      <dt>Marque / modèle</dt><dd>{{ actif.marque|default:"—" }} {{ actif.modele }}</dd>
+      <dt>N° de série</dt><dd>{{ actif.numero_serie|default:"—" }}</dd>
+      {% if actif.immatriculation %}<dt>Immatriculation</dt><dd>{{ actif.immatriculation }}</dd>{% endif %}
+      <dt>Année</dt><dd>{{ actif.annee|default:"—" }}</dd>
+      <dt>Département</dt><dd>{{ actif.departement|default:"—" }}</dd>
+      <dt>Site</dt><dd>{{ actif.site|default:"—" }}</dd>
+      <dt>Responsable</dt><dd>{{ actif.responsable|default:"—" }}</dd>
+      <dt>Mise en service</dt><dd>{{ actif.date_mise_service|date:"d/m/Y"|default:"—" }}</dd>
+      <dt>Fournisseur</dt><dd>{% if actif.fournisseur %}<a href="{{ actif.fournisseur.get_absolute_url }}">{{ actif.fournisseur }}</a>{% else %}—{% endif %}</dd>
+      {% if can.rapport_voir %}<dt>Coût d'acquisition</dt><dd>{{ actif.cout_acquisition|usd }}</dd>
+      <dt>Maintenance cumulée</dt><dd><b>{{ actif.cout_maintenance_total|usd }}</b></dd>{% endif %}
+      {% if actif.type_compteur != "aucun" %}<dt>Compteur</dt><dd><b>{{ actif.compteur|floatformat:0 }} {{ actif.unite }}</b></dd>{% endif %}
+      {% if actif.garantie_notes %}<dt>Garantie</dt><dd>{{ actif.garantie_notes }}</dd>{% endif %}
+    </dl>
+    {% if actif.description %}<p class="muted mt">{{ actif.description }}</p>{% endif %}
+  </div>
+  <div class="card" style="text-align:center"><div class="card-h"><h3>{% icon "grid" %} QR code</h3></div>
+    <div class="qr-box"><img src="{% url 'actif_qr' actif.pk %}" alt="QR code {{ actif.code }}" width="190" height="190"></div>
+    <p class="help mt">Scannez-le pour ouvrir la fiche et déclarer une panne.<br><span class="small">{{ scan_url }}</span></p>
+    <a class="btn sec sm" href="{% url 'etiquettes' %}?actif={{ actif.pk }}" target="_blank">{% icon "printer" %} Imprimer l'étiquette</a></div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card tight"><div class="card-h"><h3>{% icon "repeat" %} Plans préventifs</h3></div>
+    {% if plans %}<div class="tw"><table><tbody>{% for p in plans %}<tr><td><a href="{{ p.get_absolute_url }}"><b>{{ p.nom }}</b></a><span class="sub">{{ p.get_frequence_display }}</span></td>
+      <td>{% if p.prochaine_date %}{{ p.prochaine_date|date:"d/m/Y" }}{% endif %}{% if p.prochain_compteur %}<span class="sub">à {{ p.prochain_compteur|floatformat:0 }} {{ actif.unite }}</span>{% endif %}</td>
+      <td class="right"><span class="badge b-{{ p.etat }}">{% if p.etat == "retard" %}En retard{% elif p.etat == "bientot" %}Bientôt{% else %}À jour{% endif %}</span></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty">Aucun plan préventif.</div>{% endif %}</div>
+  <div class="card tight"><div class="card-h"><h3>{% icon "inbox" %} Demandes récentes</h3></div>
+    {% if demandes %}<div class="tw"><table><tbody>{% for d in demandes %}<tr><td><a href="{{ d.get_absolute_url }}"><b>{{ d.numero }}</b></a><span class="sub">{{ d.description|truncatechars:50 }}</span></td><td class="right"><span class="badge b-{{ d.statut }}">{{ d.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty">Aucune demande.</div>{% endif %}</div>
+</div>
+
+<div class="card tight mt"><div class="card-h"><h3>{% icon "clipboard" %} Historique de maintenance</h3><a class="small" href="{% url 'ot_list' %}?actif={{ actif.pk }}">Tout voir</a></div>
+  {% if ordres %}<div class="tw"><table><thead><tr><th>N°</th><th>Intervention</th><th>Type</th><th>Technicien</th><th>Statut</th>{% if can.rapport_voir %}<th class="right">Coût</th>{% endif %}</tr></thead><tbody>
+  {% for o in ordres %}<tr><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a></td><td>{{ o.titre|truncatechars:48 }}<span class="sub">{{ o.date_creation|date:"d/m/Y" }}</span></td>
+    <td><span class="badge b-{{ o.type_ot }}">{{ o.get_type_ot_display }}</span></td><td>{{ o.technicien|default:"—" }}</td><td><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td>
+    {% if can.rapport_voir %}<td class="right">{{ o.cout_total|montant:o.devise }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty">Aucune intervention.</div>{% endif %}</div>
+
+{% if actif.type_compteur != "aucun" %}
+<div class="card mt"><div class="card-h"><h3>{% icon "activity" %} Relevés de compteur</h3></div>
+  <div class="grid g2"><div>{% if releves %}<table><thead><tr><th>Date</th><th class="right">Valeur</th><th>Note</th></tr></thead><tbody>{% for r in releves %}<tr><td>{{ r.date|date:"d/m/Y" }}</td><td class="right">{{ r.valeur|floatformat:0 }} {{ actif.unite }}</td><td class="muted">{{ r.note }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucun relevé.</div>{% endif %}</div>
+  {% if can.releve_saisir %}<form method="post">{% csrf_token %}{% with form=releve_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn mt">{% icon "check" %} Enregistrer le relevé</button></form>{% endif %}</div></div>{% endif %}
+<div class="mt">{% include "maintenance/_pj.html" %}</div>
+{% endblock %}

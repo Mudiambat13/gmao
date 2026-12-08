@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ piece.nom }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'piece_list' %}">Pièces</a> › {{ piece.reference }}</div>
+<div class="page-head"><div><h2>{{ piece.nom }}</h2><div class="sub">Réf. {{ piece.reference }} · {{ piece.categorie|default:"sans catégorie" }}</div></div>
+  <div class="actions">{% if can.piece_gerer %}<a class="btn sec" href="{% url 'piece_edit' piece.pk %}">{% icon "edit-2" %} Modifier</a>
+  <form method="post" action="{% url 'piece_delete' piece.pk %}" data-confirm="Supprimer cette pièce ?" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="btn sec">{% icon "trash-2" %}</button></form>{% endif %}</div></div>
+<div class="kpis"><div class="kpi {% if piece.quantite <= 0 %}bad{% elif piece.stock_bas %}warn{% else %}ok{% endif %}"><div class="ico">{% icon "package" %}</div><div><div class="n">{{ piece.quantite }}</div><div class="l">{{ piece.unite }} en stock</div></div></div>
+  <div class="kpi slate"><div class="ico">{% icon "alert-triangle" %}</div><div><div class="n">{{ piece.seuil_alerte }}</div><div class="l">Seuil d'alerte</div></div></div>
+  <div class="kpi info"><div class="ico">{% icon "layers" %}</div><div><div class="n">{{ piece.stock_max|default:"—" }}</div><div class="l">Stock maximum</div></div></div>
+  <div class="kpi teal"><div class="ico">{% icon "dollar-sign" %}</div><div><div class="n" style="font-size:20px">{{ piece.prix_unitaire|montant:piece.devise }}</div><div class="l">Prix unitaire</div></div></div></div>
+<div class="grid g2 mt">
+  <div class="card"><div class="card-h"><h3>Informations</h3></div><dl class="dl"><dt>Emplacement</dt><dd>{{ piece.emplacement|default:"—" }}</dd><dt>Fournisseur habituel</dt><dd>{% if piece.fournisseur %}<a href="{{ piece.fournisseur.get_absolute_url }}">{{ piece.fournisseur }}</a>{% else %}—{% endif %}</dd></dl>
+    <div class="card-h mt"><h3>Offres fournisseurs</h3></div>{% if offres %}<table><tbody>{% for o in offres %}<tr><td><a href="{{ o.fournisseur.get_absolute_url }}">{{ o.fournisseur }}</a></td><td>{{ o.prix|montant:o.devise }}</td><td class="muted">{{ o.delai_jours }} j</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune offre au catalogue.</div>{% endif %}</div>
+  {% if can.stock_mouvement %}<div class="card"><div class="card-h"><h3>{% icon "repeat" %} Mouvement rapide</h3></div><form method="post" action="{% url 'mouvement_new' %}?piece={{ piece.pk }}">{% csrf_token %}{% include "maintenance/_champs.html" %}<button class="btn mt">{% icon "check" %} Enregistrer</button></form></div>{% endif %}
+</div>
+<div class="card tight mt"><div class="card-h"><h3>Historique des mouvements</h3></div>{% include "maintenance/_mouvements.html" with lignes=mouvements %}</div>
+{% endblock %}

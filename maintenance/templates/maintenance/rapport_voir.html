@@ -1,0 +1,12 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ rapport.titre }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'rapports' %}">Rapports</a> › {{ rapport.titre }}</div>
+<div class="page-head"><div><h2>{{ rapport.titre }}</h2><div class="sub">Du {{ debut|date:"d/m/Y" }} au {{ fin|date:"d/m/Y" }}</div></div>
+  <div class="actions"><a class="btn" href="?{{ qs }}{% if qs %}&{% endif %}format=pdf">{% icon "file-text" %} PDF</a><a class="btn sec" href="?{{ qs }}{% if qs %}&{% endif %}format=xlsx">{% icon "download" %} Excel</a><a class="btn sec" href="?{{ qs }}{% if qs %}&{% endif %}format=csv">CSV</a></div></div>
+<form class="filters" method="get">{{ form.debut }}{{ form.fin }}<button class="btn sm">{% icon "filter" %} Appliquer</button></form>
+{% if resume %}<div class="kpis">{% for l,v in resume %}<div class="kpi info"><div><div class="n" style="font-size:22px">{{ v }}</div><div class="l">{{ l }}</div></div></div>{% endfor %}</div>{% endif %}
+{% for s in sections %}<div class="card tight mt"><div class="card-h"><h3>{{ s.titre }}</h3></div><div class="tw"><table><thead><tr>{% for c in s.colonnes %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+  {% for ligne in s.lignes %}<tr>{% for v, nombre in ligne %}<td {% if nombre %}class="right"{% endif %}>{{ v }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ s.colonnes|length }}"><div class="empty">Aucune donnée sur la période.</div></td></tr>{% endfor %}
+  </tbody></table></div>{% if s.total > 300 %}<div class="muted small" style="padding:10px 18px">300 premières lignes sur {{ s.total }} — exportez pour tout obtenir.</div>{% endif %}</div>{% endfor %}
+{% endblock %}

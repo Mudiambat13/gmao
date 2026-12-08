@@ -1,0 +1,8 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Mon mot de passe{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Changer mon mot de passe</h2><div class="sub">Utilisez au moins 8 caractères, avec un mélange de lettres et de chiffres.</div></div></div>
+<div class="card" style="max-width:520px"><form method="post">{% csrf_token %}
+  {% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="help">{{ f.help_text|safe }}</div>{% endif %}{{ f.errors }}</div>{% endfor %}
+  <button class="btn">{% icon "check" %} Enregistrer</button></form></div>
+{% endblock %}

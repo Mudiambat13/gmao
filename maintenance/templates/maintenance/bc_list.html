@@ -1,0 +1,13 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Bons de commande{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Bons de commande</h2><div class="sub">Commande → réception → entrée en stock → facture</div></div>{% if can.achat_gerer %}<a class="btn" href="{% url 'bc_new' %}">{% icon "plus" %} Nouveau bon</a>{% endif %}</div>
+<form class="filters" method="get"><input class="form-input q" name="q" value="{{ g.q }}" placeholder="N°…">
+  <select class="form-input" name="statut"><option value="">Tous statuts</option>{% for v,l in statuts %}<option value="{{ v }}" {% if g.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="fournisseur"><option value="">Fournisseur</option>{% for f in fournisseurs %}<option value="{{ f.pk }}" {% if g.fournisseur == f.pk|stringformat:"s" %}selected{% endif %}>{{ f.nom }}</option>{% endfor %}</select>
+  <button class="btn sm">{% icon "filter" %} Filtrer</button><a class="btn sm sec" href="{% url 'bc_list' %}">Réinitialiser</a></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>N°</th><th>Fournisseur</th><th>Date</th><th>Livraison prévue</th><th class="right">Total</th><th>Statut</th></tr></thead><tbody>
+{% for b in page %}<tr><td><a href="{{ b.get_absolute_url }}"><b>{{ b.numero }}</b></a></td><td>{{ b.fournisseur }}</td><td>{{ b.date_commande|date:"d/m/Y" }}</td><td>{{ b.livraison_prevue|date:"d/m/Y"|default:"—" }}</td><td class="right">{{ b.total|montant:b.devise }}</td><td><span class="badge b-{{ b.statut }}">{{ b.get_statut_display }}</span></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">{% icon "shopping-cart" %}Aucun bon de commande.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

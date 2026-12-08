@@ -1,0 +1,18 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ actif.code }}{% endblock %}
+{% block content %}
+<div class="scan">
+  <div class="card" style="text-align:center">
+    <div class="muted small">{{ actif.get_type_actif_display }} · {{ actif.site|default:"" }}</div>
+    <h2 style="margin:4px 0">{{ actif.code }}</h2><div>{{ actif.nom }}</div>
+    <div class="mt"><span class="badge b-{{ actif.statut }}" style="font-size:14px;padding:6px 14px">{{ actif.get_statut_display }}</span></div>
+    {% if ouverts %}<p class="muted mt">{{ ouverts }} intervention{{ ouverts|pluralize }} en cours</p>{% endif %}
+    <div class="big-actions">
+      {% if can.demande_creer %}<a class="btn" href="{% url 'demande_new' %}?actif={{ actif.pk }}">{% icon "alert-triangle" %} Déclarer une panne</a>{% endif %}
+      {% if can.ot_gerer %}<a class="btn sec" href="{% url 'ot_new' %}?actif={{ actif.pk }}">{% icon "plus" %} Créer un ordre de travail</a>{% endif %}
+      <a class="btn sec" href="{{ actif.get_absolute_url }}">{% icon "info" %} Fiche complète</a>
+    </div></div>
+  <div class="card tight"><div class="card-h"><h3>Dernières interventions</h3></div>
+    {% if ordres %}<table><tbody>{% for o in ordres %}<tr><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a><span class="sub">{{ o.titre|truncatechars:40 }}</span></td><td class="right"><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune intervention.</div>{% endif %}</div>
+</div>
+{% endblock %}

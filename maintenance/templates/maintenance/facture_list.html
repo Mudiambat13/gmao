@@ -1,0 +1,11 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Factures{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Factures fournisseurs</h2></div>{% if can.achat_gerer %}<a class="btn" href="{% url 'facture_new' %}">{% icon "plus" %} Saisir une facture</a>{% endif %}</div>
+<div class="pill-nav mb"><a href="{% url 'facture_list' %}" class="{% if not statut %}on{% endif %}">Toutes</a><a href="?statut=a_payer" class="{% if statut == 'a_payer' %}on{% endif %}">À payer</a><a href="?statut=payee" class="{% if statut == 'payee' %}on{% endif %}">Payées</a></div>
+<div class="card tight"><div class="tw"><table><thead><tr><th>Facture</th><th>Fournisseur</th><th>Bon</th><th>Date</th><th>Échéance</th><th class="right">Montant</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for x in page %}<tr class="{% if x.statut == 'a_payer' and x.echeance < today %}tr-late{% endif %}"><td><b>{{ x.numero_facture }}</b></td><td>{{ x.fournisseur }}</td><td>{% if x.bon %}<a href="{{ x.bon.get_absolute_url }}">{{ x.bon.numero }}</a>{% else %}—{% endif %}</td><td>{{ x.date_facture|date:"d/m/Y" }}</td><td>{{ x.echeance|date:"d/m/Y"|default:"—" }}</td><td class="right">{{ x.montant|montant:x.devise }}</td><td><span class="badge b-{{ x.statut }}">{{ x.get_statut_display }}</span></td>
+  <td class="right">{% if x.statut == "a_payer" and can.achat_gerer %}<form method="post" action="{% url 'facture_payer' x.pk %}" data-confirm="Marquer cette facture comme payée ?" data-confirm-btn="Marquer payée">{% csrf_token %}<button class="btn sm sec">{% icon "check" %} Payer</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty">{% icon "credit-card" %}Aucune facture.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

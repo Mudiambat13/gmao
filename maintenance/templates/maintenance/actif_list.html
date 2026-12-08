@@ -1,0 +1,32 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Équipements{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Équipements &amp; engins</h2><div class="sub">{{ page.paginator.count }} actif{{ page.paginator.count|pluralize }} · véhicules, engins, équipements</div></div>
+  <div class="actions"><a class="btn sec" href="?{{ base_qs }}{% if base_qs %}&{% endif %}export=csv">{% icon "download" %} CSV</a>
+    <a class="btn sec" href="{% url 'etiquettes' %}">{% icon "grid" %} Étiquettes QR</a>
+    {% if can.actif_gerer %}<a class="btn" href="{% url 'actif_new' %}">{% icon "plus" %} Nouvel équipement</a>{% endif %}</div></div>
+<form class="filters" method="get">
+  <input class="form-input q" name="q" value="{{ g.q }}" placeholder="Code, nom, immatriculation, n° de série…">
+  <select class="form-input" name="type_actif"><option value="">Tous types</option>{% for v,l in types %}<option value="{{ v }}" {% if g.type_actif == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="statut"><option value="">Tous statuts</option>{% for v,l in statuts %}<option value="{{ v }}" {% if g.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="criticite"><option value="">Criticité</option>{% for v,l in criticites %}<option value="{{ v }}" {% if g.criticite == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="form-input" name="departement"><option value="">Département</option>{% for o in departements %}<option value="{{ o.pk }}" {% if g.departement == o.pk|stringformat:"s" %}selected{% endif %}>{{ o.nom }}</option>{% endfor %}</select>
+  <select class="form-input" name="categorie"><option value="">Catégorie</option>{% for o in categories %}<option value="{{ o.pk }}" {% if g.categorie == o.pk|stringformat:"s" %}selected{% endif %}>{{ o.nom }}</option>{% endfor %}</select>
+  <select class="form-input" name="site"><option value="">Site</option>{% for o in sites %}<option value="{{ o.pk }}" {% if g.site == o.pk|stringformat:"s" %}selected{% endif %}>{{ o.nom }}</option>{% endfor %}</select>
+  <button class="btn sm">{% icon "filter" %} Filtrer</button><a class="btn sm sec" href="{% url 'actif_list' %}">Réinitialiser</a>
+</form>
+<div class="card tight"><div class="tw"><table>
+  <thead><tr><th>Équipement</th><th>Type</th><th>Département · site</th><th>Compteur</th><th>Criticité</th><th>Statut</th><th></th></tr></thead><tbody>
+  {% for a in page %}<tr>
+    <td><a href="{{ a.get_absolute_url }}"><b>{{ a.code }}</b></a><span class="sub">{{ a.nom }}{% if a.immatriculation %} · {{ a.immatriculation }}{% endif %}</span></td>
+    <td>{{ a.get_type_actif_display }}<span class="sub">{{ a.categorie|default:"" }}</span></td>
+    <td>{{ a.departement|default:"—" }}<span class="sub">{{ a.site|default:"" }}</span></td>
+    <td class="nowrap">{% if a.type_compteur != "aucun" %}{{ a.compteur|floatformat:0 }} {{ a.unite }}{% else %}—{% endif %}</td>
+    <td><span class="badge b-{{ a.criticite }}">{{ a.get_criticite_display }}</span></td>
+    <td><span class="badge b-{{ a.statut }}">{{ a.get_statut_display }}</span>{% if a.sous_garantie %} <span class="badge b-ok" title="Sous garantie">Garantie</span>{% endif %}</td>
+    <td class="right nowrap"><a class="iconbtn" href="{% url 'actif_qr' a.pk %}" target="_blank" title="QR code">{% icon "grid" 16 %}</a>
+      {% if can.actif_gerer %}<a class="iconbtn" href="{% url 'actif_edit' a.pk %}" title="Modifier">{% icon "edit-2" 16 %}</a>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="7"><div class="empty">{% icon "truck" %}Aucun équipement ne correspond.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

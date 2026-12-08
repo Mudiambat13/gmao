@@ -1,0 +1,7 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Rapports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Rapports &amp; exports</h2><div class="sub">Consultation à l'écran puis export PDF, Excel ou CSV</div></div>
+  <form class="row" method="get">{{ form.debut }}{{ form.fin }}<button class="btn sm sec">Appliquer la période</button></form></div>
+<div class="grid g3">{% for r in rapports %}<a class="card rep-card" href="{% url 'rapport_voir' r.slug %}?debut={{ debut|date:'Y-m-d' }}&fin={{ fin|date:'Y-m-d' }}"><span class="ico">{% icon "file-text" 22 %}</span><div><h3 style="margin:0 0 4px">{{ r.titre }}</h3><div class="muted small">{{ r.description }}</div></div></a>{% endfor %}</div>
+{% endblock %}

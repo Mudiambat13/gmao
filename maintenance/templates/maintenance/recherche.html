@@ -1,0 +1,13 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Recherche{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Recherche « {{ q }} »</h2><div class="sub">{{ total }} résultat{{ total|pluralize }}</div></div></div>
+{% if q|length < 2 %}<div class="empty card">Saisissez au moins 2 caractères.</div>{% elif not total %}<div class="empty card">{% icon "search" %}Aucun résultat.</div>{% else %}
+<div class="grid g2">
+{% if res.actifs %}<div class="card tight"><div class="card-h"><h3>{% icon "truck" %} Équipements</h3></div><table><tbody>{% for a in res.actifs %}<tr><td><a href="{{ a.get_absolute_url }}"><b>{{ a.code }}</b></a><span class="sub">{{ a.nom }}</span></td><td class="right"><span class="badge b-{{ a.statut }}">{{ a.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if res.ordres %}<div class="card tight"><div class="card-h"><h3>{% icon "clipboard" %} Ordres de travail</h3></div><table><tbody>{% for o in res.ordres %}<tr><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a><span class="sub">{{ o.actif.code }} · {{ o.titre|truncatechars:40 }}</span></td><td class="right"><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if res.demandes %}<div class="card tight"><div class="card-h"><h3>{% icon "inbox" %} Demandes</h3></div><table><tbody>{% for d in res.demandes %}<tr><td><a href="{{ d.get_absolute_url }}"><b>{{ d.numero }}</b></a><span class="sub">{{ d.actif.code }} · {{ d.description|truncatechars:40 }}</span></td><td class="right"><span class="badge b-{{ d.statut }}">{{ d.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if res.pieces %}<div class="card tight"><div class="card-h"><h3>{% icon "package" %} Pièces</h3></div><table><tbody>{% for p in res.pieces %}<tr><td><a href="{{ p.get_absolute_url }}"><b>{{ p.nom }}</b></a><span class="sub">{{ p.reference }}</span></td><td class="right">{{ p.quantite }} en stock</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if res.fournisseurs %}<div class="card tight"><div class="card-h"><h3>{% icon "users" %} Fournisseurs</h3></div><table><tbody>{% for f in res.fournisseurs %}<tr><td><a href="{{ f.get_absolute_url }}"><b>{{ f.nom }}</b></a></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</div>{% endif %}
+{% endblock %}

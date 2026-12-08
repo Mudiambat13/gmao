@@ -1,0 +1,9 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ e.nom }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'equipe_list' %}">Équipes</a> › {{ e.nom }}</div>
+<div class="page-head"><div><h2>{{ e.nom }}</h2><div class="sub">{{ e.description }}</div></div>{% if can.technicien_gerer %}<div class="actions"><a class="btn sec" href="{% url 'equipe_edit' e.pk %}">{% icon "edit-2" %} Modifier</a>
+  <form method="post" action="{% url 'equipe_delete' e.pk %}" data-confirm="Supprimer cette équipe ?" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="btn sec">{% icon "trash-2" %}</button></form></div>{% endif %}</div>
+<div class="grid g2"><div class="card tight"><div class="card-h"><h3>Membres</h3></div><table><tbody>{% for m in membres %}<tr><td><a href="{{ m.get_absolute_url }}"><b>{{ m.nom }}</b></a>{% if m == e.chef %} <span class="badge b-en_cours">Chef</span>{% endif %}<span class="sub">{{ m.specialites|truncatechars:50 }}</span></td></tr>{% endfor %}</tbody></table></div>
+  <div class="card tight"><div class="card-h"><h3>Interventions de l'équipe</h3></div>{% if ordres %}<table><tbody>{% for o in ordres %}<tr><td><a href="{{ o.get_absolute_url }}"><b>{{ o.numero }}</b></a><span class="sub">{{ o.actif.code }} · {{ o.titre|truncatechars:34 }}</span></td><td class="right"><span class="badge b-{{ o.statut }}">{{ o.get_statut_display }}</span></td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune intervention affectée.</div>{% endif %}</div></div>
+{% endblock %}

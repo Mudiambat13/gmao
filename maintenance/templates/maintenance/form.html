@@ -1,0 +1,12 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>{{ titre }}</h2>{% if sous_titre %}<div class="sub">{{ sous_titre }}</div>{% endif %}</div>
+  <a class="btn sec" href="{% url retour %}">{% icon "chevron-left" %} Retour</a></div>
+<div class="card" style="max-width:980px">
+  <form method="post" data-warn-leave{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+    {% include "maintenance/_champs.html" %}
+    <div class="row mt"><button class="btn">{% icon "check" %} Enregistrer</button><a class="btn sec" href="{% url retour %}">Annuler</a></div>
+  </form>
+</div>
+{% endblock %}

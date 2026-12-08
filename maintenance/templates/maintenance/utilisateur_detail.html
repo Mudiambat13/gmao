@@ -1,0 +1,12 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}{{ u.username }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'utilisateurs' %}">Utilisateurs</a> › {{ u.username }}</div>
+<div class="page-head"><div><h2>{{ u|nom_user }}</h2><div class="sub">{{ u.username }} · {{ role_label }} · {% if u.is_active %}<span class="badge b-actif">Actif</span>{% else %}<span class="badge b-reforme">Désactivé</span>{% endif %}</div></div>
+  {% if not protege %}<div class="actions"><form method="post" action="{% url 'utilisateur_action' u.pk 'activer' %}">{% csrf_token %}<button class="btn sec">{% if u.is_active %}Désactiver{% else %}Réactiver{% endif %}</button></form>
+  <form method="post" action="{% url 'utilisateur_action' u.pk 'sessions' %}" data-confirm="Fermer toutes les sessions ouvertes de cet utilisateur ?" data-confirm-btn="Fermer">{% csrf_token %}<button class="btn sec">Fermer les sessions ({{ sessions|length }})</button></form></div>{% endif %}</div>
+{% if protege %}<div class="note warn">{% icon "lock" %}<div>Compte protégé (super-utilisateur ou compte courant) : rôle et état non modifiables ici.</div></div>{% endif %}
+<div class="grid g2"><div class="card"><div class="card-h"><h3>Profil</h3></div><form method="post">{% csrf_token %}{% include "maintenance/_champs.html" %}<button class="btn mt">{% icon "check" %} Enregistrer</button></form></div>
+  <div>{% if not protege %}<div class="card"><div class="card-h"><h3>{% icon "key" %} Réinitialiser le mot de passe</h3></div><form method="post" action="{% url 'utilisateur_action' u.pk 'mot_de_passe' %}">{% csrf_token %}{% with form=mdp_form %}{% include "maintenance/_champs.html" %}{% endwith %}<button class="btn mt">Réinitialiser</button></form></div>{% endif %}
+  <div class="card tight mt"><div class="card-h"><h3>Activité récente</h3></div>{% if activite %}<table><tbody>{% for a in activite %}<tr><td class="nowrap muted small">{{ a.date|date:"d/m H:i" }}</td><td>{{ a.action }} {{ a.objet }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Aucune activité.</div>{% endif %}</div></div></div>
+{% endblock %}

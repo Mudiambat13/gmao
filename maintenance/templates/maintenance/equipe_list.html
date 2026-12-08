@@ -1,0 +1,7 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Équipes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Équipes</h2><div class="sub">Groupes de techniciens affectables à un ordre de travail</div></div>{% if can.technicien_gerer %}<a class="btn" href="{% url 'equipe_new' %}">{% icon "plus" %} Nouvelle équipe</a>{% endif %}</div>
+<div class="grid g3">{% for e in equipes %}<a class="card rep-card" href="{{ e.get_absolute_url }}"><span class="ico">{% icon "users" 22 %}</span><div><h3 style="margin:0 0 3px">{{ e.nom }}</h3><div class="muted">Chef : {{ e.chef|default:"—" }}</div><div class="muted small">{{ e.membres.all|length }} membre{{ e.membres.all|length|pluralize }}</div><div class="small mt">{{ e.description }}</div></div></a>
+{% empty %}<div class="empty card">Aucune équipe.</div>{% endfor %}</div>
+{% endblock %}

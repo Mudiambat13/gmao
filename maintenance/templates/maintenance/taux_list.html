@@ -1,0 +1,7 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Taux de change{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Taux de change USD / CDF</h2><div class="sub">Taux courant : <b>1 USD = {{ courant|floatformat:0 }} CDF</b> · le dollar est la monnaie de référence</div></div><a class="btn sec" href="{% url 'budget_list' %}">{% icon "chevron-left" %} Budgets</a></div>
+<div class="grid g2"><div class="card tight"><table><thead><tr><th>Date d'effet</th><th class="right">1 USD =</th><th>Note</th></tr></thead><tbody>{% for x in taux %}<tr><td>{{ x.date|date:"d/m/Y" }}</td><td class="right"><b>{{ x.usd_vers_cdf|floatformat:0 }} CDF</b></td><td class="muted">{{ x.note }}</td></tr>{% empty %}<tr><td colspan="3"><div class="empty">Aucun taux saisi.</div></td></tr>{% endfor %}</tbody></table></div>
+  {% if peut_gerer %}<div class="card"><div class="card-h"><h3>Nouveau taux</h3></div><form method="post">{% csrf_token %}{% include "maintenance/_champs.html" %}<button class="btn mt">{% icon "check" %} Enregistrer</button></form><p class="help mt">Chaque ordre est converti au taux en vigueur à sa date de clôture.</p></div>{% endif %}</div>
+{% endblock %}

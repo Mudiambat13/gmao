@@ -1,0 +1,8 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Journal d'audit{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Journal d'audit</h2><div class="sub">Qui a fait quoi, quand et depuis quelle adresse</div></div><a class="btn sec" href="?{{ base_qs }}{% if base_qs %}&{% endif %}export=csv">{% icon "download" %} CSV</a></div>
+<form class="filters" method="get"><input class="form-input q" name="q" value="{{ request.GET.q }}" placeholder="Utilisateur, action, objet…"><input class="form-input" type="date" name="debut" value="{{ request.GET.debut }}"><input class="form-input" type="date" name="fin" value="{{ request.GET.fin }}"><button class="btn sm">{% icon "filter" %} Filtrer</button></form>
+<div class="card tight"><div class="tw"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Objet</th><th>Détail</th><th>IP</th></tr></thead><tbody>{% for a in page %}<tr><td class="nowrap">{{ a.date|date:"d/m/Y H:i:s" }}</td><td>{{ a.nom_utilisateur|default:"—" }}</td><td>{{ a.action }}</td><td>{{ a.objet }}</td><td class="muted">{{ a.detail|truncatechars:70 }}</td><td class="muted small">{{ a.ip }}</td></tr>{% empty %}<tr><td colspan="6"><div class="empty">Aucune entrée.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

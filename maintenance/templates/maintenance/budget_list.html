@@ -1,0 +1,13 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Budgets & coûts{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Budgets &amp; coûts</h2><div class="sub">Budget prévu et dépenses réelles de maintenance (converties en USD) · taux du jour : 1 USD = <b>{{ taux|floatformat:0 }} CDF</b></div></div>
+  <div class="actions"><form method="get"><select class="form-input" name="annee" onchange="this.form.submit()">{% for a in annees %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></form><a class="btn sec" href="{% url 'taux_list' %}">{% icon "refresh-cw" %} Taux de change</a></div></div>
+<div class="card tight"><table><thead><tr><th>Périmètre</th><th class="right">Budget prévu</th><th class="right">Dépenses réelles</th><th class="right">Écart</th><th style="min-width:200px">Consommation</th><th></th></tr></thead><tbody>
+{% for l in lignes %}<tr class="{% if l.pct and l.pct > 100 %}tr-late{% endif %}"><td><b>{% if l.dep and l.dep.nom %}{{ l.dep.nom }}{% elif l.dep %}{{ l.dep }}{% else %}Global{% endif %}</b></td><td class="right">{% if l.prevu is not None %}{{ l.prevu|usd }}{% else %}—{% endif %}</td><td class="right">{{ l.reel|usd }}</td>
+  <td class="right" style="color:{% if l.ecart is not None and l.ecart < 0 %}var(--bad){% else %}var(--ok){% endif %}">{% if l.ecart is not None %}{{ l.ecart|usd }}{% else %}—{% endif %}</td>
+  <td>{% if l.pct is not None %}<div class="progress {% if l.pct > 100 %}bad{% elif l.pct > 80 %}warn{% else %}ok{% endif %}"><i style="width:{% if l.pct > 100 %}100{% else %}{{ l.pct|floatformat:0 }}{% endif %}%"></i></div><span class="small muted">{{ l.pct|floatformat:0 }} %</span>{% endif %}</td>
+  <td class="right">{% if peut_gerer and l.budget %}<form method="post" action="{% url 'budget_delete' l.budget.pk %}" data-confirm="Supprimer ce budget ?" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="link-red">{% icon "x" 14 %}</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">Aucun budget ni dépense pour {{ annee }}.</div></td></tr>{% endfor %}</tbody></table></div>
+{% if peut_gerer %}<div class="card mt"><div class="card-h"><h3>Définir un budget</h3></div><form method="post" action="{% url 'budget_save' %}">{% csrf_token %}{% include "maintenance/_champs.html" %}<button class="btn mt">{% icon "check" %} Enregistrer</button></form></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "maintenance/base.html" %}{% load gmao %}
+{% block title %}Demandes d'achat{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Demandes d'achat</h2><div class="sub">Workflow : brouillon → soumise → validée → commandée</div></div>{% if can.achat_demander %}<a class="btn" href="{% url 'da_new' %}">{% icon "plus" %} Nouvelle demande d'achat</a>{% endif %}</div>
+<div class="pill-nav mb"><a href="{% url 'da_list' %}" class="{% if not statut %}on{% endif %}">Toutes</a>{% for v,l in statuts %}<a href="?statut={{ v }}" class="{% if statut == v %}on{% endif %}">{{ l }}</a>{% endfor %}</div>
+<div class="card tight"><div class="tw"><table><thead><tr><th>N°</th><th>Demandeur</th><th>Département</th><th>Urgence</th><th class="right">Estimation</th><th>Date</th><th>Statut</th></tr></thead><tbody>
+{% for d in page %}<tr><td><a href="{{ d.get_absolute_url }}"><b>{{ d.numero }}</b></a></td><td>{{ d.demandeur|nom_user }}</td><td>{{ d.departement|default:"—" }}</td><td><span class="badge b-{{ d.urgence }}">{{ d.get_urgence_display }}</span></td><td class="right">{{ d.total_estime|montant:d.devise }}</td><td>{{ d.date_demande|date:"d/m/Y" }}</td><td><span class="badge b-{{ d.statut }}">{{ d.get_statut_display }}</span></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">{% icon "send" %}Aucune demande d'achat.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "maintenance/_pagination.html" %}
+{% endblock %}

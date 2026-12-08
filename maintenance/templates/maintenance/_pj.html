@@ -1,0 +1,27 @@
+{% load gmao %}
+<div class="card" id="documents"><div class="card-h"><h3>{% icon "paperclip" %} Photos &amp; documents</h3><span class="muted small">{{ pjs|length }} fichier{{ pjs|length|pluralize }}</span></div>
+  {% if pjs %}
+  <div class="gallery">
+    {% for f in pjs %}
+    <figure class="pj">
+      {% if f.est_image %}<a href="{% url 'pj_file' f.pk %}" target="_blank" rel="noopener"><img src="{% url 'pj_file' f.pk %}" alt="{{ f.legende|default:f.nom_original }}" loading="lazy"></a>
+      {% else %}<a class="doc" href="{% url 'pj_file' f.pk %}">{% icon "file-text" %}<span>{{ f.extension|slice:"1:"|upper }}</span></a>{% endif %}
+      <figcaption><span class="cat">{{ f.get_categorie_display }}</span><br><b>{{ f.legende|default:f.nom_original|truncatechars:30 }}</b><br>
+        <span class="muted small">{{ f.ajoute_le|date:"d/m/Y" }}{% if f.ajoute_par %} · {{ f.ajoute_par|nom_user }}{% endif %}</span>
+        {% if can.fichier_supprimer or can.fichier_ajouter and f.ajoute_par_id == user.id %}
+        <form method="post" action="{% url 'pj_delete' f.pk %}" data-confirm="Supprimer définitivement « {{ f.nom_original }} » ?" data-confirm-title="Supprimer le fichier" data-confirm-btn="Supprimer" data-danger>{% csrf_token %}<button class="link-red">Supprimer</button></form>{% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">{% icon "image" %}Aucun fichier joint.</div>{% endif %}
+  {% if can.fichier_ajouter %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'pj_add' pj_kind pj_obj.pk %}" class="inline-form mt">{% csrf_token %}
+    <div class="field" style="max-width:290px"><label>Fichier</label><input class="form-input" type="file" name="fichier" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" required></div>
+    <div class="field"><label>Type</label>{{ pj_form.categorie }}</div>
+    <div class="field grow" style="min-width:160px"><label>Légende</label><input class="form-input" name="legende" placeholder="Facultatif"></div>
+    <button class="btn">{% icon "upload" %} Ajouter</button>
+  </form>
+  <div class="help">Images, PDF, Word, Excel, texte — 10 Mo maximum.</div>
+  {% endif %}
+</div>

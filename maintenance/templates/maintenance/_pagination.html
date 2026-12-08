@@ -1,0 +1,10 @@
+{% load gmao %}{% if page.paginator.count %}
+<div class="pager">
+  <span>{{ page.start_index }}–{{ page.end_index }} sur {{ page.paginator.count }}</span>
+  {% if page.paginator.num_pages > 1 %}
+  <div class="pages">
+    {% if page.has_previous %}<a href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ page.previous_page_number }}" aria-label="Page précédente">{% icon "chevron-left" 16 %}</a>{% endif %}
+    {% plage page as pages %}{% for n in pages %}{% if n == page.number %}<span class="cur">{{ n }}</span>{% elif n == "…" %}<span class="dis" style="align-self:center">…</span>{% else %}<a href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if page.has_next %}<a href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ page.next_page_number }}" aria-label="Page suivante">{% icon "chevron-right" 16 %}</a>{% endif %}
+  </div>{% endif %}
+</div>{% endif %}

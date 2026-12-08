@@ -1,0 +1,17 @@
+{% extends "maintenance/base.html" %}{% load static gmao %}
+{% block title %}Indicateurs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Indicateurs de performance</h2><div class="sub">MTBF, MTTR, disponibilité, taux préventif / correctif et respect du planning</div></div></div>
+<form class="filters" method="get">{{ form.debut }}{{ form.fin }}<select class="form-input" name="departement"><option value="">Tous départements</option>{% for d in departements %}<option value="{{ d.pk }}" {% if dep and dep.pk == d.pk %}selected{% endif %}>{{ d.nom }}</option>{% endfor %}</select><button class="btn sm">{% icon "filter" %} Appliquer</button></form>
+<div class="card perf"><div><div class="lab">Disponibilité</div><div class="big">{{ g.dispo|pct:1 }}</div><div class="hint">Heures requises : {{ heures_jour }} h/jour</div></div>
+  <div><div class="lab">MTBF</div><div class="big">{{ g.mtbf|heures }}</div><div class="hint">Temps moyen entre pannes</div></div><div><div class="lab">MTTR</div><div class="big">{{ g.mttr|heures }}</div><div class="hint">Temps moyen de réparation</div></div>
+  <div><div class="lab">Préventif</div><div class="big">{{ i.taux_preventif|pct }}</div><div class="hint">{{ i.preventifs_realises }} / {{ i.preventifs }} réalisés</div></div>
+  <div><div class="lab">Correctif</div><div class="big">{{ i.taux_correctif|pct }}</div><div class="hint">{{ i.correctifs }} sur {{ i.total }} interventions</div></div>
+  <div><div class="lab">Respect du planning</div><div class="big">{{ i.respect_planning|pct }}</div><div class="hint">{{ i.terminees_planifiees }} planifiées terminées</div></div></div>
+<div class="card mt"><div class="card-h"><h3>{% icon "activity" %} Disponibilité par équipement</h3></div><div class="chart-box sm"><canvas id="c-kpi-dispo"></canvas></div></div>
+<div class="card tight mt"><div class="card-h"><h3>Détail par équipement</h3></div><div class="tw"><table id="kpi-table"><thead><tr><th>Équipement</th><th class="right">Pannes</th><th class="right">Heures requises</th><th class="right">Arrêt</th><th>Disponibilité</th><th class="right">MTBF</th><th class="right">MTTR</th>{% if can.rapport_voir %}<th class="right">Coût (USD)</th>{% endif %}</tr></thead><tbody>
+{% for l in lignes %}<tr {% if l.dispo is not None %}data-code="{{ l.actif.code }}" data-dispo="{{ l.dispo|stringformat:'.1f' }}"{% endif %}><td><a href="{{ l.actif.get_absolute_url }}"><b>{{ l.actif.code }}</b></a><span class="sub">{{ l.actif.nom }}</span></td><td class="right">{{ l.pannes }}</td><td class="right">{{ l.requis|heures }}</td><td class="right">{{ l.arret|heures }}</td>
+  <td>{% if l.dispo is not None %}<div class="progress {{ l.dispo|classe_dispo }}"><i style="width:{{ l.dispo|stringformat:'.0f' }}%"></i></div><span class="small">{{ l.dispo|pct:1 }}</span>{% else %}—{% endif %}</td><td class="right">{{ l.mtbf|heures }}</td><td class="right">{{ l.mttr|heures }}</td><td class="right">{{ l.cout|usd }}</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card mt"><div class="card-h"><h3>Formules</h3></div><div class="formula">Disponibilité = (heures requises − heures d'arrêt) / heures requises × 100</div><div class="formula">MTBF = (heures requises − arrêts) / nombre de pannes</div><div class="formula">MTTR = heures d'arrêt cumulées / nombre de pannes</div></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'maintenance/vendor/chart.umd.min.js' %}"></script><script src="{% static 'maintenance/charts.js' %}"></script>{% endblock %}
