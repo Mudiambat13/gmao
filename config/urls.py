@@ -16,6 +16,12 @@ handler500 = "maintenance.views.erreurs.erreur_500"
 urlpatterns = [
     path("connexion/", ConnexionView.as_view(), name="login"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
+    path(
+        "service-worker.js",
+        serve_static,
+        {"path": "maintenance/service-worker.js", "insecure": True},
+        name="service_worker",
+    ),
     path("", include("maintenance.urls")),
     # fichiers statiques (CSS/JS) servis directement, y compris hors mode debug
     re_path(r"^static/(?P<path>.*)$", serve_static, {"insecure": True}),

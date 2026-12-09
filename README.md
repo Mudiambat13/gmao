@@ -16,6 +16,12 @@ python manage.py runserver
 ```
 Ouvrir <http://127.0.0.1:8000>.
 
+## Installation PWA
+
+MaintPro peut être installée depuis un navigateur compatible avec les applications web. Lancez le serveur, ouvrez l'application sur `http://127.0.0.1:8000` (ou en HTTPS en production), puis utilisez **Installer l'application** dans l'interface ou la commande d'installation du navigateur. Sur iPhone/iPad, utilisez **Partager → Sur l'écran d'accueil** dans Safari.
+
+Le service worker conserve les ressources statiques et affiche une page hors connexion si le serveur est inaccessible. Les écrans, données métier et modifications nécessitent toujours une connexion au serveur : ils ne sont pas enregistrés hors ligne.
+
 | Compte | Mot de passe | Rôle |
 |---|---|---|
 | `admin` | `admin1234` | Super administrateur |

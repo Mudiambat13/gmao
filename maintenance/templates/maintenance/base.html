@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101a30">
+<meta name="service-worker" content="{% url 'service_worker' %}">
 <title>{% block title %}{% endblock %} · {{ entreprise|default:"MaintPro" }}</title>
+<link rel="manifest" href="{% static 'maintenance/manifest.webmanifest' %}">
+<link rel="icon" href="{% static 'maintenance/icons/icon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'maintenance/icons/icon-192.png' %}">
 <link rel="stylesheet" href="{% static 'maintenance/style.css' %}">
 {% block head %}{% endblock %}
 </head>
@@ -57,6 +61,7 @@
   <div class="content">
     <header class="topbar">
       <button class="burger" type="button" aria-label="Menu">{% icon "menu" 22 %}</button>
+      <button class="btn sec sm hide" id="pwa-install" type="button">Installer l'application</button>
       <form class="search" action="{% url 'recherche' %}" role="search">{% icon "search" %}<input name="q" value="{{ request.GET.q|default:'' }}" placeholder="Rechercher un équipement, un ordre, une pièce…" aria-label="Recherche" minlength="2"></form>
       <span class="spacer"></span>
       {% if can.demande_creer %}<a class="btn sm" href="{% url 'demande_new' %}">{% icon "alert-triangle" %} Déclarer une panne</a>{% endif %}

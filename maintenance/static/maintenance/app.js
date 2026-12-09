@@ -4,6 +4,36 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ----- Installation PWA ----- */
+  var workerMeta = $('meta[name="service-worker"]');
+  if ("serviceWorker" in navigator && workerMeta) {
+    navigator.serviceWorker.register(workerMeta.content).catch(function (error) {
+      console.error("Impossible d'enregistrer le service worker :", error);
+    });
+  }
+  var installButton = $("#pwa-install"), installPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.classList.remove("hide");
+  });
+  if (installButton) {
+    installButton.addEventListener("click", function () {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      installPrompt.userChoice.then(function () {
+        installPrompt = null;
+        installButton.classList.add("hide");
+      }).catch(function (error) {
+        console.error("Impossible de démarrer l'installation PWA :", error);
+      });
+    });
+    window.addEventListener("appinstalled", function () {
+      installButton.classList.add("hide");
+      installPrompt = null;
+    });
+  }
+
   /* ----- Menu latéral (mobile) ----- */
   var side = $(".side"), burger = $(".burger");
   if (burger && side) {
