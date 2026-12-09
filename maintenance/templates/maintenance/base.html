@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101a30">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="service-worker" content="{% url 'service_worker' %}">
 <title>{% block title %}{% endblock %} · {{ entreprise|default:"MaintPro" }}</title>
 <link rel="manifest" href="{% static 'maintenance/manifest.webmanifest' %}">

@@ -28,7 +28,7 @@ Le service worker conserve les ressources statiques et affiche une page hors con
 | `directeur`, `responsable`, `superviseur`, `tech`, `magasinier`, `acheteur`, `auditeur` | `demo12345` | un compte par rôle |
 
 Sans `demo` : `python manage.py createsuperuser`. `python manage.py demo --reset` recharge les données de démonstration.
-Tests : `python manage.py test maintenance` (20 tests). Sauvegarde : `python manage.py sauvegarde` (ou page *Sauvegardes*).
+Tests : `python manage.py test maintenance` (26 tests). Sauvegarde : `python manage.py sauvegarde` (ou page *Sauvegardes*).
 
 ## Modules
 

@@ -10,8 +10,10 @@ class PwaTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         manifest = json.loads(b"".join(response.streaming_content))
         self.assertEqual(manifest["display"], "standalone")
-        self.assertIn("/", manifest["scope"])
-        self.assertTrue(manifest["icons"])
+        self.assertEqual(manifest["scope"], "/")
+        self.assertEqual(manifest["start_url"], "/")
+        self.assertTrue(any(icon["sizes"] == "192x192" for icon in manifest["icons"]))
+        self.assertTrue(any(icon["sizes"] == "512x512" for icon in manifest["icons"]))
 
     def test_service_worker_is_available_at_application_root(self):
         response = self.client.get("/service-worker.js")
