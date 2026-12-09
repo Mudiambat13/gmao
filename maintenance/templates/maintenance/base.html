@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#141922">
+<meta name="theme-color" content="#101a30">
 <title>{% block title %}{% endblock %} · {{ entreprise|default:"MaintPro" }}</title>
 <link rel="stylesheet" href="{% static 'maintenance/style.css' %}">
 {% block head %}{% endblock %}
@@ -50,7 +50,7 @@
     <div class="side-foot">
       <div class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
       <div class="who"><b>{{ user|nom_user }}</b><span>{{ role_label }}</span></div>
-      <a href="{% url 'mot_de_passe' %}" title="Changer mon mot de passe" class="iconbtn" style="width:32px;height:32px;background:none;border:0;color:#7d889d">{% icon "key" 16 %}</a>
+      <a href="{% url 'mot_de_passe' %}" title="Changer mon mot de passe" class="iconbtn" style="width:32px;height:32px;background:none;border:0;color:#8591ad">{% icon "key" 16 %}</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button title="Se déconnecter">{% icon "log-out" 17 %}</button></form>
     </div>
   </aside>

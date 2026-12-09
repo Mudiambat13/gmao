@@ -26,9 +26,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("GMAO_SECRET_KEY", "django-insecure-42fxecwn&1zi-@f*7xib7^4684hira2t1k!mcyhm)$ylg)_(ej")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("GMAO_DEBUG", "1") == "1"
+DEBUG = os.environ.get("GMAO_DEBUG", "0") == "1"   # désactivé par défaut : en mode debug Django affiche la liste des URL sur une 404
 
-ALLOWED_HOSTS = [h for h in os.environ.get("GMAO_ALLOWED_HOSTS", "").split(",") if h]
+ALLOWED_HOSTS = [h for h in os.environ.get("GMAO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]").split(",") if h]
 
 
 # Application definition
@@ -150,3 +150,7 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_AGE = 60 * 60 * 12       # session de 12 h
 SESSION_SAVE_EVERY_REQUEST = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
+
+REFERRER_POLICY = "same-origin"
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = True

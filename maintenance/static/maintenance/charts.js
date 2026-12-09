@@ -18,7 +18,7 @@
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
   Chart.defaults.plugins.legend.labels.boxWidth = 8;
   Chart.defaults.plugins.legend.labels.boxHeight = 8;
-  Chart.defaults.plugins.tooltip.backgroundColor = "#141922";
+  Chart.defaults.plugins.tooltip.backgroundColor = "#101a30";
   Chart.defaults.plugins.tooltip.padding = 10;
   Chart.defaults.plugins.tooltip.cornerRadius = 8;
   Chart.defaults.plugins.tooltip.titleFont = { weight: "700" };

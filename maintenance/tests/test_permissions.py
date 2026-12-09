@@ -38,3 +38,27 @@ class PermissionTests(Base):
             self.client.post(reverse("login"), {"username": "root", "password": "mauvais"})
         r = self.client.post(reverse("login"), {"username": "root", "password": "x12345678"})
         self.assertNotEqual(r.status_code, 302)
+
+
+class UrlHygieneTests(Base):
+    def test_anonyme_url_inconnue_va_a_la_connexion(self):
+        for u in ("/nimporte/quoi/", "/admin/", "/ordres/999/", "/media/x.png"):
+            r = self.client.get(u)
+            self.assertEqual(r.status_code, 302, u)
+            self.assertIn("/connexion/", r["Location"], u)
+
+    def test_connecte_url_inconnue_page_sobre(self):
+        self.login("lecteur")
+        r = self.client.get("/nimporte/quoi/")
+        self.assertEqual(r.status_code, 404)
+        c = r.content.decode()
+        for mot in ("URLconf", "maintenance.urls", "Using the URLconf", "Traceback", "config."):
+            self.assertNotIn(mot, c)
+
+    def test_admin_django_masque(self):
+        self.login("root")
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+
+    def test_debug_desactive(self):
+        from django.conf import settings
+        self.assertFalse(settings.DEBUG)

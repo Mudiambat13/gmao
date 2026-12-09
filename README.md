@@ -92,4 +92,4 @@ maintenance/tests/      tests automatisés
 
 ## Production
 
-variables `GMAO_SECRET_KEY`, `GMAO_DEBUG=0`, `GMAO_ALLOWED_HOSTS`, serveur WSGI (gunicorn/waitress) derrière HTTPS, PostgreSQL recommandé au-delà de quelques utilisateurs simultanés, tâche planifiée nocturne `python manage.py sauvegarde`. Les e-mails sortent sur la console par défaut ; configurer un serveur SMTP pour les envoyer réellement.
+variables `GMAO_SECRET_KEY`, `GMAO_DEBUG=0` (défaut ; `GMAO_DEBUG=1` seulement en développement), `GMAO_ADMIN_URL` (admin Django masqué tant qu'il n'est pas défini), `GMAO_ALLOWED_HOSTS`, serveur WSGI (gunicorn/waitress) derrière HTTPS, PostgreSQL recommandé au-delà de quelques utilisateurs simultanés, tâche planifiée nocturne `python manage.py sauvegarde`. Les e-mails sortent sur la console par défaut ; configurer un serveur SMTP pour les envoyer réellement.
